@@ -17,4 +17,14 @@ public class GlobalExceptionHandler {
         problemDetail.setTitle("Email already Exists!");
         return problemDetail;
     }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ProblemDetail handleInvalidCredentialsException(InvalidCredentialsException exception) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNAUTHORIZED,
+                exception.getMessage()
+        );
+        problemDetail.setTitle("User did not exist!");
+        return problemDetail;
+    }
 }

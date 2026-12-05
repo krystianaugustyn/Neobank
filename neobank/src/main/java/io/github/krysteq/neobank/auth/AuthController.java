@@ -22,4 +22,11 @@ public class AuthController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
+    @PostMapping(path="/api/auth/login")
+    public ResponseEntity<LoginResponse> loginUser(@Valid @RequestBody LoginRequest loginData) {
+        LoginResponse response = authService.loginUser(loginData);
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
 }

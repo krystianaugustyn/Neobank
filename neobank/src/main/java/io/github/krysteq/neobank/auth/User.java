@@ -56,6 +56,14 @@ public class User {
         this.passwordHash = newPassword;
     }
 
+    public String getHashedPassword() {
+        return passwordHash;
+    }
+
+    public UserRoles getRole() {
+        return role;
+    }
+
     public void setRole(UserRoles newRole) {
         this.role = newRole;
     }
