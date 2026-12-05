@@ -1,5 +1,8 @@
 package io.github.krysteq.neobank.auth;
 
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,7 +17,9 @@ public class AuthController {
     }
 
     @PostMapping(path="/api/auth/register")
-    public void registerNewUser(@RequestBody UserDTO userData) {
-        authService.registerNewUser(userData);
+    public ResponseEntity<UserResponse> registerNewUser(@Valid @RequestBody UserDTO userData) {
+        UserResponse response = authService.registerNewUser(userData);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

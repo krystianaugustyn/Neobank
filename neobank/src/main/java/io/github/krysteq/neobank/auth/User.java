@@ -48,6 +48,10 @@ public class User {
         return email;
     }
 
+    public UUID getId() {
+        return id;
+    }
+
     public void setPassword(String newPassword) {
         this.passwordHash = newPassword;
     }

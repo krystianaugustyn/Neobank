@@ -4,8 +4,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.time.LocalDate;
-import java.util.UUID;
 
 @Service
 public class AuthService {
@@ -22,7 +20,11 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public void registerNewUser(UserDTO userData) {
+    public UserResponse registerNewUser(UserDTO userData) {
+
+        if (userRepository.existsByEmail(userData.email())) {
+            throw new EmailAlreadyExist(userData.email());
+        }
 
         User user = new User(
                 userData.fullName(),
@@ -32,6 +34,8 @@ public class AuthService {
                 Instant.now()
         );
 
-        userRepository.save(user);
+        User newUser = userRepository.save(user);
+
+        return new UserResponse(newUser.getId(), newUser.getFullName(), newUser.getEmail());
     }
 }
