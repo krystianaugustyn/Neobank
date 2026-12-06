@@ -29,4 +29,11 @@ public class AuthController {
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
+    @PostMapping(path="/api/auth/refresh")
+    public ResponseEntity<LoginResponse> refreshToken(@Valid @RequestBody RefreshRequest refreshRequest) {
+        LoginResponse response = authService.refreshToken(refreshRequest);
+
+        return ResponseEntity.status(HttpStatus.OK).body((response));
+    }
 }

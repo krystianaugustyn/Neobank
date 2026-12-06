@@ -2,8 +2,12 @@ package io.github.krysteq.neobank.auth;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.UUID;
+
+import static io.github.krysteq.neobank.auth.RefreshTokenService.hash;
 
 @Service
 public class AuthService {
@@ -16,16 +20,20 @@ public class AuthService {
 
     private final RefreshTokenService refreshTokenService;
 
+    private final RefreshTokenRepository refreshTokenRepository;
+
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
-            RefreshTokenService refreshTokenService
+            RefreshTokenService refreshTokenService,
+            RefreshTokenRepository refreshTokenRepository
             ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.refreshTokenService = refreshTokenService;
+        this.refreshTokenRepository = refreshTokenRepository;
     }
 
     public UserResponse registerNewUser(UserDTO userData) {
@@ -57,6 +65,27 @@ public class AuthService {
         }
 
         return new LoginResponse(jwtService.generateToken(loggedUser), refreshTokenService.createRefreshToken(loggedUser.getId()));
+
+    }
+
+    @Transactional
+    public LoginResponse refreshToken(RefreshRequest refreshRequest) {
+        String refreshTokenHash = hash(refreshRequest.refreshToken());
+
+        RefreshToken refreshToken = refreshTokenRepository.findByTokenHash(refreshTokenHash)
+                .orElseThrow(() -> new InvalidRefreshTokenException());
+
+        if (refreshToken.getRevoked() || refreshToken.getExpiresAt().isBefore(Instant.now())) {
+            throw new InvalidRefreshTokenException();
+        }
+
+        refreshToken.setRevoked();
+
+        UUID userId = refreshToken.getUserId();
+        User loggedUser = userRepository.findById(userId)
+                .orElseThrow(() -> new UserDidNotExists());
+
+        return new LoginResponse(jwtService.generateToken(loggedUser), refreshTokenService.createRefreshToken(userId));
 
     }
 }

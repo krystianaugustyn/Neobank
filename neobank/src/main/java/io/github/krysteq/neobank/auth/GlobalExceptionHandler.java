@@ -27,4 +27,25 @@ public class GlobalExceptionHandler {
         problemDetail.setTitle("User did not exist!");
         return problemDetail;
     }
+
+    @ExceptionHandler(UserDidNotExists.class)
+    public ProblemDetail handleUserDidNotExists(InvalidCredentialsException exception) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND,
+                exception.getMessage()
+        );
+        problemDetail.setTitle("User with id not found!");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ProblemDetail handleInvalidRefreshTokenException(InvalidCredentialsException exception) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNAUTHORIZED,
+                exception.getMessage()
+        );
+        problemDetail.setTitle("Invalid refresh token!");
+        return problemDetail;
+    }
+
 }

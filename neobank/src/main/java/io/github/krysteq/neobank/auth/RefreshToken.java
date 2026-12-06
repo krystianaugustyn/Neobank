@@ -27,7 +27,7 @@ public class RefreshToken {
     private Instant createdAt;
 
 
-    public RefreshToken() {}
+    protected RefreshToken() {}
 
     public RefreshToken(
             UUID userId,
@@ -39,5 +39,21 @@ public class RefreshToken {
         this.expiresAt = expiresAt;
         this.revoked = false;
         this.createdAt = Instant.now();
+    }
+
+    public boolean getRevoked() {
+        return revoked;
+    }
+
+    public void setRevoked() {
+        this.revoked = true;
+    }
+
+    public Instant getExpiresAt() {
+        return expiresAt;
+    }
+
+    public UUID getUserId() {
+        return userId;
     }
 }
