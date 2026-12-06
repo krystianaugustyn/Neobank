@@ -36,4 +36,11 @@ public class AuthController {
 
         return ResponseEntity.status(HttpStatus.OK).body((response));
     }
+
+    @PostMapping(path="/api/auth/logout")
+    public ResponseEntity<Void> logout(@Valid @RequestBody RefreshRequest refreshRequest) {
+        authService.logout(refreshRequest);
+
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -88,4 +88,18 @@ public class AuthService {
         return new LoginResponse(jwtService.generateToken(loggedUser), refreshTokenService.createRefreshToken(userId));
 
     }
+
+    @Transactional
+    public void logout(RefreshRequest refreshRequest) {
+        String refreshTokenHash = hash(refreshRequest.refreshToken());
+
+        refreshTokenRepository.findByTokenHash(refreshTokenHash)
+                .ifPresent(token -> {
+                    token.setRevoked();
+                    refreshTokenRepository.save(token);
+                });
+
+
+
+    }
 }

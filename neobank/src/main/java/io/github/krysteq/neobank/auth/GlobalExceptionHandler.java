@@ -31,7 +31,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UserDidNotExists.class)
     public ProblemDetail handleUserDidNotExists(InvalidCredentialsException exception) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND,
+                HttpStatus.UNAUTHORIZED,
                 exception.getMessage()
         );
         problemDetail.setTitle("User with id not found!");
@@ -39,7 +39,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(InvalidRefreshTokenException.class)
-    public ProblemDetail handleInvalidRefreshTokenException(InvalidCredentialsException exception) {
+    public ProblemDetail handleInvalidRefreshTokenException(InvalidRefreshTokenException exception) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.UNAUTHORIZED,
                 exception.getMessage()
