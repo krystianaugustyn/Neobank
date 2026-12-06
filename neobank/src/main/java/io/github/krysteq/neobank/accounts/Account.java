@@ -1,9 +1,6 @@
 package io.github.krysteq.neobank.accounts;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -19,6 +16,9 @@ public class Account {
 
     private UUID userId;
 
+    @Enumerated(EnumType.STRING)
+    private AccountType type;
+
     private String currency;
 
     private BigDecimal balance;
@@ -32,6 +32,7 @@ public class Account {
             String currency
     ) {
         this.userId = userId;
+        this.type = AccountType.USER;
         this.currency = currency;
         this.balance = BigDecimal.ZERO;
         this.createdAt = Instant.now();
@@ -47,5 +48,9 @@ public class Account {
 
     public UUID getId() {
         return id;
+    }
+
+    public AccountType getType() {
+        return type;
     }
 }
