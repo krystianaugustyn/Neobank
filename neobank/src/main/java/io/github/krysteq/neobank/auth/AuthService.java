@@ -14,14 +14,18 @@ public class AuthService {
 
     private final JwtService jwtService;
 
+    private final RefreshTokenService refreshTokenService;
+
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService
+            JwtService jwtService,
+            RefreshTokenService refreshTokenService
             ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.refreshTokenService = refreshTokenService;
     }
 
     public UserResponse registerNewUser(UserDTO userData) {
@@ -52,7 +56,7 @@ public class AuthService {
             throw new InvalidCredentialsException();
         }
 
-        return new LoginResponse(jwtService.generateToken(loggedUser));
+        return new LoginResponse(jwtService.generateToken(loggedUser), refreshTokenService.createRefreshToken(loggedUser.getId()));
 
     }
 }
