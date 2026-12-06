@@ -1,4 +1,4 @@
-package io.github.krysteq.neobank.auth;
+package io.github.krysteq.neobank.auth.web;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;

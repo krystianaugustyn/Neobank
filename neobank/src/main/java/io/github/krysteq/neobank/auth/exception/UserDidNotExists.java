@@ -1,6 +1,4 @@
-package io.github.krysteq.neobank.auth;
-
-import java.util.UUID;
+package io.github.krysteq.neobank.auth.exception;
 
 public class UserDidNotExists extends RuntimeException {
     public UserDidNotExists() {

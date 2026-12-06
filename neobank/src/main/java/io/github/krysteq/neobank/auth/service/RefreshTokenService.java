@@ -1,5 +1,7 @@
-package io.github.krysteq.neobank.auth;
+package io.github.krysteq.neobank.auth.service;
 
+import io.github.krysteq.neobank.auth.domain.RefreshToken;
+import io.github.krysteq.neobank.auth.domain.RefreshTokenRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 

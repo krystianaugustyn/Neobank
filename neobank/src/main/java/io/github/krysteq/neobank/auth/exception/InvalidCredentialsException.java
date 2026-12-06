@@ -1,4 +1,4 @@
-package io.github.krysteq.neobank.auth;
+package io.github.krysteq.neobank.auth.exception;
 
 public class InvalidCredentialsException extends RuntimeException {
 

@@ -1,5 +1,6 @@
-package io.github.krysteq.neobank.auth;
+package io.github.krysteq.neobank.auth.service;
 
+import io.github.krysteq.neobank.auth.domain.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

@@ -1,4 +1,4 @@
-package io.github.krysteq.neobank.auth;
+package io.github.krysteq.neobank.auth.domain;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

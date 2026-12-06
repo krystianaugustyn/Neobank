@@ -1,4 +1,4 @@
-package io.github.krysteq.neobank.auth;
+package io.github.krysteq.neobank.auth.domain;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

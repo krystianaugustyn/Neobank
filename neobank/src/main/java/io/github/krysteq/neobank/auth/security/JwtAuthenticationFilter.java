@@ -1,5 +1,6 @@
-package io.github.krysteq.neobank.auth;
+package io.github.krysteq.neobank.auth.security;
 
+import io.github.krysteq.neobank.auth.service.JwtService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;

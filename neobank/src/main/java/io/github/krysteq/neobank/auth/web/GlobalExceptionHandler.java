@@ -1,5 +1,9 @@
-package io.github.krysteq.neobank.auth;
+package io.github.krysteq.neobank.auth.web;
 
+import io.github.krysteq.neobank.auth.exception.EmailAlreadyExist;
+import io.github.krysteq.neobank.auth.exception.InvalidCredentialsException;
+import io.github.krysteq.neobank.auth.exception.InvalidRefreshTokenException;
+import io.github.krysteq.neobank.auth.exception.UserDidNotExists;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;

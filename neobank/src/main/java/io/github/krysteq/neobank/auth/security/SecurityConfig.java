@@ -1,5 +1,6 @@
-package io.github.krysteq.neobank.auth;
+package io.github.krysteq.neobank.auth.security;
 
+import io.github.krysteq.neobank.auth.service.JwtService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
