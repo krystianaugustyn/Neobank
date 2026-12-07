@@ -26,4 +26,8 @@ public class LedgerTransaction {
         this.type = type;
         this.createdAt = Instant.now();
     }
+
+    public UUID getId() {
+        return id;
+    }
 }

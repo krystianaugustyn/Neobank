@@ -7,6 +7,8 @@ import io.github.krysteq.neobank.auth.exception.EmailAlreadyExist;
 import io.github.krysteq.neobank.auth.exception.InvalidCredentialsException;
 import io.github.krysteq.neobank.auth.exception.InvalidRefreshTokenException;
 import io.github.krysteq.neobank.auth.exception.UserDidNotExists;
+import io.github.krysteq.neobank.ledger.EntryRequestAmountZeroException;
+import io.github.krysteq.neobank.ledger.InvalidEntriesRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -82,6 +84,26 @@ public class GlobalExceptionHandler {
                 exception.getMessage()
         );
         problemDetail.setTitle("Wrong amtch with account currency!");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(EntryRequestAmountZeroException.class)
+    public ProblemDetail handleEntryRequestAmountZeroException(EntryRequestAmountZeroException exception) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                exception.getMessage()
+        );
+        problemDetail.setTitle("Transaction amount cannot be 0!");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(InvalidEntriesRequest.class)
+    public ProblemDetail handleInvalidEntriesRequest(InvalidEntriesRequest exception) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                exception.getMessage()
+        );
+        problemDetail.setTitle("Invalid Entry request!");
         return problemDetail;
     }
 }
