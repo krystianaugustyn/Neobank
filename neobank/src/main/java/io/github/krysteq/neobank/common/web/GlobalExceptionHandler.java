@@ -9,6 +9,7 @@ import io.github.krysteq.neobank.auth.exception.InvalidRefreshTokenException;
 import io.github.krysteq.neobank.auth.exception.UserDidNotExists;
 import io.github.krysteq.neobank.ledger.EntryRequestAmountZeroException;
 import io.github.krysteq.neobank.ledger.InvalidEntriesRequest;
+import io.github.krysteq.neobank.transfers.SameAccountTransferException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -104,6 +105,16 @@ public class GlobalExceptionHandler {
                 exception.getMessage()
         );
         problemDetail.setTitle("Invalid Entry request!");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(SameAccountTransferException.class)
+    public ProblemDetail handleSameAccountTransferException(SameAccountTransferException exception) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                exception.getMessage()
+        );
+        problemDetail.setTitle("Same accounts to send money!");
         return problemDetail;
     }
 }

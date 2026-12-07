@@ -68,4 +68,19 @@ public class AccountService {
                 .getId();
     }
 
+    public AccountResponse getTransferTarget(UUID accountId) {
+
+        Account foundAccount = accountRepository.findById(accountId)
+                .orElseThrow(() -> new AccountNotFoundException());
+
+        if (foundAccount.getType() == AccountType.SYSTEM) {
+            throw new AccountNotFoundException();
+        }
+
+        return new AccountResponse(
+                foundAccount.getId(),
+                foundAccount.getBalance(),
+                foundAccount.getCurrency()
+        );
+    }
 }
