@@ -1,11 +1,14 @@
 package io.github.krysteq.neobank.transfers;
 
+import io.github.krysteq.neobank.accounts.Account;
 import io.github.krysteq.neobank.accounts.AccountResponse;
 import io.github.krysteq.neobank.accounts.AccountService;
 import io.github.krysteq.neobank.accounts.CurrencyMismatchException;
 import io.github.krysteq.neobank.ledger.EntryRequest;
 import io.github.krysteq.neobank.ledger.LedgerService;
 import io.github.krysteq.neobank.ledger.TransactionType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -79,4 +82,42 @@ public class TransferService {
         );
 
     }
+
+    @Transactional(readOnly = true)
+    public PageResponse<TransferHistoryItem> getUserTransfers(UUID userId, int page, int size) {
+
+        size = Math.min(100, Math.max(1, size));
+        page = Math.max(0, page);
+
+        List<UUID> userAccountsIds = accountService.getUserAccounts(userId)
+                .stream().map(accRes -> accRes.id()).toList();
+
+        if (userAccountsIds.isEmpty()) {
+            return new PageResponse<>(List.of(), page, size, 0);
+        }
+
+        Page<Transfer> result = transferRepository.findForAccounts(
+                userAccountsIds,
+                PageRequest.of(page, size)
+        );
+
+        List<TransferHistoryItem> items = result.getContent().stream()
+                .map(transfer -> new TransferHistoryItem(
+                        transfer.getId(),
+                        transfer.getFromAccountId(),
+                        transfer.getToAccountId(),
+                        transfer.getAmount(),
+                        transfer.getCurrency(),
+                        transfer.getStatus(),
+                        transfer.getCreatedAt(),
+                        userAccountsIds.contains(transfer.getFromAccountId())
+                                ? TransferDirection.OUTGOING
+                                : TransferDirection.INCOMING
+                ))
+                .toList();
+
+        return new PageResponse<>(items, page, size, result.getTotalElements());
+    }
+
+
 }

@@ -64,4 +64,16 @@ public class Transfer {
         return currency;
     }
 
+    public UUID getFromAccountId() {
+        return fromAccountId;
+    }
+
+    public UUID getToAccountId() {
+        return toAccountId;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
 }
