@@ -1,7 +1,9 @@
 package io.github.krysteq.neobank.accounts;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -39,4 +41,31 @@ public class AccountService {
                         account.getCurrency()
                 )).toList();
     }
+
+    @Transactional
+    public void applyBalanceChange(UUID accountId, BigDecimal delta, String currency) {
+        Account account = accountRepository.findByIdForUpdate(accountId)
+                .orElseThrow(AccountNotFoundException::new);
+
+        if (!account.getCurrency().equals(currency)) {
+            throw new CurrencyMismatchException();
+        }
+
+        account.applyDelta(delta);
+    }
+
+    public AccountResponse getOwnedAccount(UUID userId, UUID accountId) {
+        Account account = accountRepository.findById(accountId)
+                .filter(a -> userId.equals(a.getUserId()))
+                .orElseThrow(AccountNotFoundException::new);
+
+        return new AccountResponse(account.getId(), account.getBalance(), account.getCurrency());
+    }
+
+    public UUID getSystemAccountId(String currency) {
+        return accountRepository.findByTypeAndCurrency(AccountType.SYSTEM, currency)
+                .orElseThrow(() -> new AccountNotFoundException())
+                .getId();
+    }
+
 }
