@@ -11,7 +11,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -129,6 +133,65 @@ public class TransferIntegrationTest extends AbstractIntegrationTest {
 
         assertEquals(0, new BigDecimal("70.00").compareTo(balanceUser1));
         assertEquals(0, new BigDecimal("30.00").compareTo(balanceUser2));
+
+    }
+
+    @Test
+    void concurrentTransfersNeverOverdrawAccount() throws Exception {
+
+        initializationDTO user1 = initializeUser();
+        initializationDTO user2 = initializeUser();
+
+        ledgerService.deposit(user1.userId, user1.accountId, new BigDecimal("50"));
+
+        int threads = 10;
+        ExecutorService executor = Executors.newFixedThreadPool(threads);
+        AtomicInteger success = new AtomicInteger();
+        AtomicInteger unsuccess = new AtomicInteger();
+        CountDownLatch ready = new CountDownLatch(threads);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<Object>> futures = new ArrayList<>();
+
+        for (int i = 0; i < threads; i++) {
+            String idempotencyKey = "thread-" + i;
+
+            futures.add(executor.submit(() -> {
+                ready.countDown();
+                start.await();
+                try {
+                    transferService.transfer(
+                            user1.userId,
+                            new TransferRequest(user1.accountId, user2.accountId, new BigDecimal("10")),
+                            idempotencyKey
+                    );
+                    success.getAndIncrement();
+                } catch (InsufficientFundsException e) {
+                    unsuccess.getAndIncrement();
+                }
+
+                return null;
+            }));
+        }
+
+        ready.await();
+        start.countDown();
+        for (Future<Object> future : futures) {
+            future.get(30, TimeUnit.SECONDS);
+        }
+        executor.shutdown();
+
+        assertEquals(5, success.get());
+        assertEquals(5, unsuccess.get());
+
+        BigDecimal balanceUser1 = accountService.getOwnedAccount(user1.userId(), user1.accountId()).balance();
+        BigDecimal balanceUser2 = accountService.getOwnedAccount(user2.userId(), user2.accountId()).balance();
+
+        assertEquals(0, BigDecimal.ZERO.compareTo(balanceUser1));
+        assertEquals(0, new BigDecimal("50").compareTo(balanceUser2));
+
+        BigDecimal totalSum = jdbc.queryForObject(
+                "SELECT COALESCE(SUM(balance), 0) FROM accounts", BigDecimal.class);
+        assertEquals(0, BigDecimal.ZERO.compareTo(totalSum));
 
     }
 }

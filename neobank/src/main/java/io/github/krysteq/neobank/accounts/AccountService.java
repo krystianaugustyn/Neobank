@@ -1,5 +1,6 @@
 package io.github.krysteq.neobank.accounts;
 
+import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,10 +13,14 @@ public class AccountService {
 
     private final AccountRepository accountRepository;
 
+    private final EntityManager entityManager;
+
     public AccountService(
-            AccountRepository accountRepository
+            AccountRepository accountRepository,
+            EntityManager entityManager
     ) {
         this.accountRepository = accountRepository;
+        this.entityManager = entityManager;
     }
 
     public AccountResponse addAccountToLoggedUser(UUID userId, AddAccountDTO dto) {
@@ -50,6 +55,8 @@ public class AccountService {
         if (!account.getCurrency().equals(currency)) {
             throw new CurrencyMismatchException();
         }
+
+        entityManager.refresh(account);
 
         account.applyDelta(delta);
     }
