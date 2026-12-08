@@ -1,12 +1,7 @@
 package io.github.krysteq.neobank.transfers;
 
 import io.github.krysteq.neobank.AbstractIntegrationTest;
-import io.github.krysteq.neobank.accounts.Account;
-import io.github.krysteq.neobank.accounts.AccountResponse;
-import io.github.krysteq.neobank.accounts.AccountService;
-import io.github.krysteq.neobank.accounts.AddAccountDTO;
-import io.github.krysteq.neobank.auth.domain.User;
-import io.github.krysteq.neobank.auth.domain.UserRoles;
+import io.github.krysteq.neobank.accounts.*;
 import io.github.krysteq.neobank.auth.service.AuthService;
 import io.github.krysteq.neobank.auth.web.UserDTO;
 import io.github.krysteq.neobank.auth.web.UserResponse;
@@ -17,10 +12,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class TransferIntegrationTest extends AbstractIntegrationTest {
 
@@ -61,7 +56,6 @@ public class TransferIntegrationTest extends AbstractIntegrationTest {
         return new initializationDTO(user.id(), account.id());
     }
 
-
     @Test
     void checkIfTransferBetweenTwoAccountsIsCorrectly() {
 
@@ -88,5 +82,27 @@ public class TransferIntegrationTest extends AbstractIntegrationTest {
         );
 
         assertEquals(0, BigDecimal.ZERO.compareTo(totalSum));
+    }
+
+    @Test
+    void checkIfItsPossibleToTransferNotEnoughAmountOfMoney() {
+
+        initializationDTO user1 = initializeUser();
+        initializationDTO user2 = initializeUser();
+
+        ledgerService.deposit(user1.userId, user1.accountId, new BigDecimal("100"));
+        assertThrows(InsufficientFundsException.class, () ->
+                transferService.transfer(
+                        user1.userId,
+                        new TransferRequest(user1.accountId, user2.accountId, new BigDecimal("500")),
+                        "przelew-1"
+                )
+        );
+
+        BigDecimal balanceUser1 = accountService.getOwnedAccount(user1.userId, user1.accountId).balance();
+        BigDecimal balanceUser2 = accountService.getOwnedAccount(user2.userId, user2.accountId).balance();
+
+        assertEquals(0, new BigDecimal("100.00").compareTo(balanceUser1));
+        assertEquals(0, new BigDecimal("0.00").compareTo(balanceUser2));
     }
 }
