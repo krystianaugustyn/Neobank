@@ -1,12 +1,11 @@
 package io.github.krysteq.neobank.ledger;
 
+import io.github.krysteq.neobank.common.PageResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
@@ -28,6 +27,19 @@ public class LedgerController {
 
         DepositResponse response = ledgerService.deposit(userId, depositRequest.accountId(), depositRequest.amount());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping(path="/api/accounts/{accountId}/entries")
+    public PageResponse<EntryResponse> getAccountEntries(
+            Authentication authentication,
+            @PathVariable UUID accountId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        UUID userId = UUID.fromString(authentication.getName());
+
+        return ledgerService.getAccountEntries(userId, accountId, page, size);
+
     }
 
 }

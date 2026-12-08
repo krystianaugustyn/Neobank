@@ -1,4 +1,4 @@
-package io.github.krysteq.neobank.transfers;
+package io.github.krysteq.neobank.common;
 
 import java.util.List;
 

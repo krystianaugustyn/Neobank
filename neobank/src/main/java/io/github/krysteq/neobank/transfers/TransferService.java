@@ -1,9 +1,9 @@
 package io.github.krysteq.neobank.transfers;
 
-import io.github.krysteq.neobank.accounts.Account;
 import io.github.krysteq.neobank.accounts.AccountResponse;
 import io.github.krysteq.neobank.accounts.AccountService;
 import io.github.krysteq.neobank.accounts.CurrencyMismatchException;
+import io.github.krysteq.neobank.common.PageResponse;
 import io.github.krysteq.neobank.ledger.EntryRequest;
 import io.github.krysteq.neobank.ledger.LedgerService;
 import io.github.krysteq.neobank.ledger.TransactionType;

@@ -1,5 +1,6 @@
 package io.github.krysteq.neobank.transfers;
 
+import io.github.krysteq.neobank.common.PageResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

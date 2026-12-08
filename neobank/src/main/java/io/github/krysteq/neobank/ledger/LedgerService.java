@@ -2,6 +2,9 @@ package io.github.krysteq.neobank.ledger;
 
 import io.github.krysteq.neobank.accounts.AccountResponse;
 import io.github.krysteq.neobank.accounts.AccountService;
+import io.github.krysteq.neobank.common.PageResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -90,6 +93,36 @@ public class LedgerService {
         UUID transactionId = postTransaction(TransactionType.DEPOSIT, entries);
 
         return new DepositResponse(transactionId);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<EntryResponse> getAccountEntries(UUID userId, UUID accountId, int page, int size) {
+
+        size = Math.min(100, Math.max(1, size));
+        page = Math.max(0, page);
+
+        AccountResponse foundAccount = accountService.getOwnedAccount(userId, accountId);
+
+        Page<LedgerEntry> results = ledgerEntryRepository
+                .findByAccountIdOrderByCreatedAtDesc(
+                        accountId,
+                        PageRequest.of(page, size)
+                );
+
+        List<EntryResponse> items = results.getContent().stream()
+                .map(ledgerEntry -> new EntryResponse(
+                        ledgerEntry.getId(),
+                        ledgerEntry.getTransactionId(),
+                        ledgerEntry.getAmount(),
+                        ledgerEntry.getCurrency(),
+                        ledgerEntry.getCreatedAt()
+                )).toList();
+
+        return new PageResponse<>(items, page, size, results.getTotalElements());
+
+
+
+
     }
 
 
