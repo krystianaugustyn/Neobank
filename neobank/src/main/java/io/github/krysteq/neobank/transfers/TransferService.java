@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -35,10 +36,33 @@ public class TransferService {
     }
 
     @Transactional
-    public TransferResponse transfer(UUID userId, TransferRequest dto) {
+    public TransferResponse transfer(UUID userId, TransferRequest dto, String idempotencyKey) {
 
         AccountResponse userAccount = accountService.getOwnedAccount(userId, dto.fromAccountId());
         AccountResponse transferTarget = accountService.getTransferTarget(dto.toAccountId());
+
+        Optional<Transfer> transferIfExist = transferRepository.findByUserIdAndIdempotencyKey(userId, idempotencyKey);
+
+        if (transferIfExist.isPresent()) {
+
+            Transfer currTransfer = transferIfExist.get();
+
+            if (currTransfer.getFromAccountId().equals(userAccount.id()) &&
+                    currTransfer.getToAccountId().equals(transferTarget.id()) &&
+                    currTransfer.getAmount().compareTo(dto.amount()) == 0
+            ) {
+                return new TransferResponse(
+                        currTransfer.getId(),
+                        currTransfer.getStatus(),
+                        currTransfer.getAmount(),
+                        currTransfer.getCurrency()
+                );
+
+            } else {
+
+                throw new IdempotencyKeyReusedException();
+            }
+        }
 
         if (userAccount.id().equals(transferTarget.id())) {
             throw new SameAccountTransferException();
@@ -69,7 +93,9 @@ public class TransferService {
                 dto.amount(),
                 userAccount.currency(),
                 TransferStatus.COMPLETED,
-                transferId
+                transferId,
+                userId,
+                idempotencyKey
         );
 
         transferRepository.save(transfer);

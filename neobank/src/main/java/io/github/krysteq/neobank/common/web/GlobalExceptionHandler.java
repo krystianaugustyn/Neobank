@@ -9,7 +9,9 @@ import io.github.krysteq.neobank.auth.exception.InvalidRefreshTokenException;
 import io.github.krysteq.neobank.auth.exception.UserDidNotExists;
 import io.github.krysteq.neobank.ledger.EntryRequestAmountZeroException;
 import io.github.krysteq.neobank.ledger.InvalidEntriesRequest;
+import io.github.krysteq.neobank.transfers.IdempotencyKeyReusedException;
 import io.github.krysteq.neobank.transfers.SameAccountTransferException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -115,6 +117,26 @@ public class GlobalExceptionHandler {
                 exception.getMessage()
         );
         problemDetail.setTitle("Same accounts to send money!");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(IdempotencyKeyReusedException.class)
+    public ProblemDetail handleIdempotencyKeyReusedException(IdempotencyKeyReusedException exception) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                exception.getMessage()
+        );
+        problemDetail.setTitle("Idempotency key is already used!");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException exception) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                "Request conflicts with another one in progress, please retry."
+        );
+        problemDetail.setTitle("Conflict");
         return problemDetail;
     }
 }

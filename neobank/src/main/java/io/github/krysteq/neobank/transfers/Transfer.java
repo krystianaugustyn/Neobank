@@ -29,6 +29,10 @@ public class Transfer {
 
     private Instant createdAt;
 
+    private UUID userId;
+
+    private String idempotencyKey;
+
     protected Transfer() {}
 
     public Transfer(
@@ -37,7 +41,9 @@ public class Transfer {
             BigDecimal amount,
             String currency,
             TransferStatus status,
-            UUID ledgerTransactionId
+            UUID ledgerTransactionId,
+            UUID userId,
+            String idempotencyKey
     ) {
         this.fromAccountId = fromAccountId;
         this.toAccountId = toAccountId;
@@ -46,6 +52,8 @@ public class Transfer {
         this.status = status;
         this.ledgerTransactionId = ledgerTransactionId;
         this.createdAt = Instant.now();
+        this.userId = userId;
+        this.idempotencyKey = idempotencyKey;
     }
 
     public UUID getId() {
@@ -74,6 +82,14 @@ public class Transfer {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public String getIdempotencyKey() {
+        return idempotencyKey;
     }
 
 }

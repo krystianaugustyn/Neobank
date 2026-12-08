@@ -2,6 +2,8 @@ package io.github.krysteq.neobank.transfers;
 
 import io.github.krysteq.neobank.common.PageResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -23,11 +25,12 @@ public class TransferController {
     @PostMapping(path="/api/transfers")
     public ResponseEntity<TransferResponse> transfer(
             Authentication authentication,
-            @Valid @RequestBody TransferRequest dto
+            @Valid @RequestBody TransferRequest dto,
+            @RequestHeader("Idempotency-Key") @NotBlank @Size(max = 100) String idempotencyKey
     ) {
         UUID userId = UUID.fromString(authentication.getName());
 
-        TransferResponse response = transferService.transfer(userId, dto);
+        TransferResponse response = transferService.transfer(userId, dto, idempotencyKey);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
