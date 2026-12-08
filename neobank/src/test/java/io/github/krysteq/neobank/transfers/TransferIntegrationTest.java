@@ -1,11 +1,92 @@
 package io.github.krysteq.neobank.transfers;
 
 import io.github.krysteq.neobank.AbstractIntegrationTest;
+import io.github.krysteq.neobank.accounts.Account;
+import io.github.krysteq.neobank.accounts.AccountResponse;
+import io.github.krysteq.neobank.accounts.AccountService;
+import io.github.krysteq.neobank.accounts.AddAccountDTO;
+import io.github.krysteq.neobank.auth.domain.User;
+import io.github.krysteq.neobank.auth.domain.UserRoles;
+import io.github.krysteq.neobank.auth.service.AuthService;
+import io.github.krysteq.neobank.auth.web.UserDTO;
+import io.github.krysteq.neobank.auth.web.UserResponse;
+import io.github.krysteq.neobank.ledger.LedgerService;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TransferIntegrationTest extends AbstractIntegrationTest {
 
+    @Autowired
+    private AuthService authService;
+
+    @Autowired
+    private AccountService accountService;
+
+    @Autowired
+    private LedgerService ledgerService;
+
+    @Autowired
+    private TransferService transferService;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    public record initializationDTO(UUID userId, UUID accountId) {}
+
+    public initializationDTO initializeUser() {
+
+        UserResponse user = authService.registerNewUser(
+                new UserDTO(
+                        "Igor Czekierda",
+                        UUID.randomUUID() + "@test.pl",
+                        "za1xs2cd3"
+                ));
+
+        AccountResponse account = accountService.addAccountToLoggedUser(
+                user.id(),
+                new AddAccountDTO("PLN")
+        );
+
+        return new initializationDTO(user.id(), account.id());
+    }
+
+
     @Test
-    void contextLoads() {
+    void checkIfTransferBetweenTwoAccountsIsCorrectly() {
+
+        initializationDTO user1 = initializeUser();
+        initializationDTO user2 = initializeUser();
+
+        ledgerService.deposit(user1.userId, user1.accountId, new BigDecimal("100"));
+
+        transferService.transfer(
+                user1.userId,
+                new TransferRequest(user1.accountId, user2.accountId, new BigDecimal("30")),
+                "przelew-1"
+        );
+
+        BigDecimal balanceUser1 = accountService.getOwnedAccount(user1.userId, user1.accountId).balance();
+        BigDecimal balanceUser2 = accountService.getOwnedAccount(user2.userId, user2.accountId).balance();
+
+        assertEquals(0, new BigDecimal("70.00").compareTo(balanceUser1));
+        assertEquals(0, new BigDecimal("30.00").compareTo(balanceUser2));
+
+        BigDecimal totalSum = jdbc.queryForObject(
+                "SELECT COALESCE(SUM(balance), 0) FROM accounts",
+                BigDecimal.class
+        );
+
+        assertEquals(0, BigDecimal.ZERO.compareTo(totalSum));
     }
 }
