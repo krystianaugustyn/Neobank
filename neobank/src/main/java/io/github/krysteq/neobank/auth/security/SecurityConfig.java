@@ -34,6 +34,7 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/error"
                         ).permitAll()
+                        .requestMatchers("/api/deposits").hasRole("ADMIN")
                         .anyRequest().authenticated());
         return http.build();
     }
