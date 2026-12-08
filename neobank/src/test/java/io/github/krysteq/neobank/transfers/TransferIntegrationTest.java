@@ -9,7 +9,6 @@ import io.github.krysteq.neobank.ledger.LedgerService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -30,9 +29,6 @@ public class TransferIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
     private TransferService transferService;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -104,5 +100,35 @@ public class TransferIntegrationTest extends AbstractIntegrationTest {
 
         assertEquals(0, new BigDecimal("100.00").compareTo(balanceUser1));
         assertEquals(0, new BigDecimal("0.00").compareTo(balanceUser2));
+    }
+
+    @Test
+    void checkIfImpotenceKeyIdeaIsCorrectly() {
+
+        initializationDTO user1 = initializeUser();
+        initializationDTO user2 = initializeUser();
+
+        ledgerService.deposit(user1.userId, user1.accountId, new BigDecimal("100"));
+
+        TransferResponse response1 = transferService.transfer(
+                user1.userId,
+                new TransferRequest(user1.accountId, user2.accountId, new BigDecimal("30")),
+                "przelew-1"
+        );
+
+        TransferResponse response2 = transferService.transfer(
+                user1.userId,
+                new TransferRequest(user1.accountId, user2.accountId, new BigDecimal("30")),
+                "przelew-1"
+        );
+
+        assertEquals(response1.transferId(), response2.transferId());
+
+        BigDecimal balanceUser1 = accountService.getOwnedAccount(user1.userId, user1.accountId).balance();
+        BigDecimal balanceUser2 = accountService.getOwnedAccount(user2.userId, user2.accountId).balance();
+
+        assertEquals(0, new BigDecimal("70.00").compareTo(balanceUser1));
+        assertEquals(0, new BigDecimal("30.00").compareTo(balanceUser2));
+
     }
 }
