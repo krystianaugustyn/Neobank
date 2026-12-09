@@ -14,3 +14,8 @@ jwt:
   secret: ${JWT_SECRET:dev-only-secret-dev-only-secret-12345}
   expiration-minutes: 15
   refresh-expiration-days: 7
+
+fraud:
+  max-single-amount: 10000
+  daily-limit: 20000
+  max-transfers-per-minute: 5
