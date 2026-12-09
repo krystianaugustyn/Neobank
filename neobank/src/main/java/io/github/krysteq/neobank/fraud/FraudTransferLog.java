@@ -10,7 +10,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name="fraud_transfer_lof")
+@Table(name="fraud_transfer_log")
 public class FraudTransferLog {
 
     @Id

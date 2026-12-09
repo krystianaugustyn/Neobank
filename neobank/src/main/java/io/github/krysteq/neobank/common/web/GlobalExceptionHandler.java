@@ -7,6 +7,7 @@ import io.github.krysteq.neobank.auth.exception.EmailAlreadyExist;
 import io.github.krysteq.neobank.auth.exception.InvalidCredentialsException;
 import io.github.krysteq.neobank.auth.exception.InvalidRefreshTokenException;
 import io.github.krysteq.neobank.auth.exception.UserDidNotExists;
+import io.github.krysteq.neobank.fraud.FraudRejectedException;
 import io.github.krysteq.neobank.ledger.EntryRequestAmountZeroException;
 import io.github.krysteq.neobank.ledger.InvalidEntriesRequest;
 import io.github.krysteq.neobank.transfers.IdempotencyKeyReusedException;
@@ -159,6 +160,16 @@ public class GlobalExceptionHandler {
         );
         problemDetail.setTitle("Validation failed!");
         problemDetail.setProperty("errors", errors);
+        return problemDetail;
+    }
+
+    @ExceptionHandler(FraudRejectedException.class)
+    public ProblemDetail handleFraudRejectedException(FraudRejectedException exception) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNPROCESSABLE_CONTENT,
+                exception.getMessage()
+        );
+        problemDetail.setTitle("Transfer rejected!");
         return problemDetail;
     }
 }

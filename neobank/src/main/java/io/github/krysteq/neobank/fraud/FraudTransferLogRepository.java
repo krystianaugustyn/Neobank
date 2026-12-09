@@ -21,5 +21,5 @@ public interface FraudTransferLogRepository extends JpaRepository<FraudTransferL
             @Param("date") Instant createdAt
     );
 
-    Integer countByUserIdAndCreatedAtAfter(UUID userId, Instant createdAt);
+    Long countByUserIdAndCreatedAtAfter(UUID userId, Instant createdAt);
 }

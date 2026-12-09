@@ -4,6 +4,7 @@ import io.github.krysteq.neobank.accounts.AccountResponse;
 import io.github.krysteq.neobank.accounts.AccountService;
 import io.github.krysteq.neobank.accounts.CurrencyMismatchException;
 import io.github.krysteq.neobank.common.PageResponse;
+import io.github.krysteq.neobank.fraud.FraudService;
 import io.github.krysteq.neobank.ledger.EntryRequest;
 import io.github.krysteq.neobank.ledger.LedgerService;
 import io.github.krysteq.neobank.ledger.TransactionType;
@@ -25,14 +26,18 @@ public class TransferService {
 
     private final TransferRepository transferRepository;
 
+    private final FraudService fraudService;
+
     public TransferService(
             AccountService accountService,
             LedgerService ledgerService,
-            TransferRepository transferRepository
+            TransferRepository transferRepository,
+            FraudService fraudService
     ) {
         this.accountService = accountService;
         this.ledgerService = ledgerService;
         this.transferRepository = transferRepository;
+        this.fraudService = fraudService;
     }
 
     @Transactional
@@ -72,6 +77,8 @@ public class TransferService {
             throw new CurrencyMismatchException();
         }
 
+        fraudService.check(userId, dto.amount(), userAccount.currency());
+
         List<EntryRequest> entries = List.of(
                 new EntryRequest(
                         userAccount.id(),
@@ -99,6 +106,8 @@ public class TransferService {
         );
 
         transferRepository.save(transfer);
+
+        fraudService.record(userId, dto.amount(), userAccount.currency());
 
         return new TransferResponse(
                 transfer.getId(),

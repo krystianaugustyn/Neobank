@@ -29,7 +29,7 @@ public class FraudService {
             throw new FraudRejectedException("max single amount!");
         }
 
-        Integer dailyTransaction = fraudTransferLogRepository
+        Long dailyTransaction = fraudTransferLogRepository
                 .countByUserIdAndCreatedAtAfter(
                         userId, Instant.now().minus(Duration.ofMinutes(1))
                 );
