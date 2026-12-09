@@ -1,6 +1,7 @@
 package io.github.krysteq.neobank.fraud;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -46,5 +47,17 @@ public class FraudService {
             throw new FraudRejectedException("daily limit!");
         }
 
+    }
+
+    @Transactional
+    public void record(UUID userId, BigDecimal amount, String currency) {
+        FraudTransferLog log = new FraudTransferLog(
+                userId,
+                amount,
+                currency,
+                Instant.now()
+        );
+
+        fraudTransferLogRepository.save(log);
     }
 }
