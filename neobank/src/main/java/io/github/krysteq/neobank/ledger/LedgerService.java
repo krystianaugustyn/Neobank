@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 
@@ -39,22 +40,22 @@ public class LedgerService {
             throw new InvalidEntriesRequest();
         }
 
-        if (entries.stream().map(EntryRequest::currency).distinct().count() != 1) {
-            throw new InvalidEntriesRequest();
-        }
-
         for (EntryRequest entry : entries) {
             if (entry.amount().signum() == 0) {
                 throw new EntryRequestAmountZeroException();
             }
         }
 
-        BigDecimal sum = entries.stream()
-                .map(EntryRequest::amount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        HashMap<String, BigDecimal> sumByCurrency = new HashMap<>();
 
-        if (sum.signum() != 0) {
-            throw new InvalidEntriesRequest();
+        for (EntryRequest entry : entries) {
+            sumByCurrency.merge(entry.currency(), entry.amount(), BigDecimal::add);
+        }
+
+        for (BigDecimal sum : sumByCurrency.values()) {
+            if (sum.signum() != 0) {
+                throw new InvalidEntriesRequest();
+            }
         }
 
         List<EntryRequest> sortedEntries = entries.stream()
