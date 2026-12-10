@@ -19,3 +19,7 @@ fraud:
   max-single-amount: 10000
   daily-limit: 20000
   max-transfers-per-minute: 5
+
+ratelimit:
+  auth-per-minute: 5
+  api-per-minute: 60
