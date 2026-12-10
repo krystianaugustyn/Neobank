@@ -31,22 +31,29 @@ public class RateLimitFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        String path = String.valueOf(request.getRequestURL());
+        String path = request.getRequestURI();
         String key = null;
         int limit = 0;
 
         if (path.equals("/api/auth/login") || path.equals("/api/auth/register")) {
             key = "auth:" + request.getRemoteAddr();
             limit = rateLimitProperties.authPerMinute();
-        }
-        else if (path.equals("/api/")) {
+        } else if (path.startsWith("/api/")) {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            key = "api:" + authentication.getName();
-            limit = rateLimitProperties.apiPerMinute();
+            if (authentication != null && authentication.isAuthenticated()) {
+                key = "api:" + authentication.getName();
+                limit = rateLimitProperties.apiPerMinute();
+            }
         }
 
         if (key != null) {
-            if (!rateLimitService.tryAcquire(key, limit)) {
+            boolean allowed = true;
+            try {
+                allowed = rateLimitService.tryAcquire(key, limit);
+            } catch (Exception e) {
+                logger.warn("Rate limiter unavailable, allowing request", e);
+            }
+            if (!allowed) {
                 response.setStatus(429);
                 response.setHeader("Retry-After", "60");
                 return;

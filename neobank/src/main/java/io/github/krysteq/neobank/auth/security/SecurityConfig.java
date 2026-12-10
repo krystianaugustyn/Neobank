@@ -1,6 +1,9 @@
 package io.github.krysteq.neobank.auth.security;
 
 import io.github.krysteq.neobank.auth.service.JwtService;
+import io.github.krysteq.neobank.common.ratelimit.RateLimitFilter;
+import io.github.krysteq.neobank.common.ratelimit.RateLimitProperties;
+import io.github.krysteq.neobank.common.ratelimit.RateLimitService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -21,9 +24,15 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, JwtService jwtService) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http,
+                                           JwtService jwtService,
+                                           RateLimitProperties rateLimitProperties,
+                                           RateLimitService rateLimitService)
+            throws Exception {
+
         http.csrf(csrf -> csrf.disable())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(new RateLimitFilter(rateLimitProperties, rateLimitService), JwtAuthenticationFilter.class)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> auth

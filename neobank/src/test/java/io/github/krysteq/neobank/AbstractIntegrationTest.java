@@ -6,10 +6,10 @@ import io.github.krysteq.neobank.accounts.AddAccountDTO;
 import io.github.krysteq.neobank.auth.service.AuthService;
 import io.github.krysteq.neobank.auth.web.UserDTO;
 import io.github.krysteq.neobank.auth.web.UserResponse;
-import io.github.krysteq.neobank.transfers.TransferIntegrationTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.util.UUID;
@@ -26,13 +26,17 @@ public abstract class AbstractIntegrationTest {
     @ServiceConnection
     private static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16");
 
+    @ServiceConnection(name = "redis")
+    private static GenericContainer<?> redis = new GenericContainer<>("redis:7").withExposedPorts(6379);
+
     static {
         postgres.start();
+        redis.start();
     }
 
     public record initializationDTO(UUID userId, UUID accountId) {}
 
-    public TransferIntegrationTest.initializationDTO initializeUser() {
+    public initializationDTO initializeUser() {
 
         UserResponse user = authService.registerNewUser(
                 new UserDTO(
