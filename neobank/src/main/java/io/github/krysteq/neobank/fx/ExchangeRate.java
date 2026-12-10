@@ -37,4 +37,8 @@ public class ExchangeRate {
         this.rate = rate;
         this.updatedAt = Instant.now();
     }
+
+    public BigDecimal getRate() {
+        return rate;
+    }
 }

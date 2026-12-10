@@ -8,6 +8,9 @@ import io.github.krysteq.neobank.auth.exception.InvalidCredentialsException;
 import io.github.krysteq.neobank.auth.exception.InvalidRefreshTokenException;
 import io.github.krysteq.neobank.auth.exception.UserDidNotExists;
 import io.github.krysteq.neobank.fraud.FraudRejectedException;
+import io.github.krysteq.neobank.fx.ExchangeAmountTooSmallException;
+import io.github.krysteq.neobank.fx.ExchangeRateNotFoundException;
+import io.github.krysteq.neobank.fx.SameCurrencyExchangeException;
 import io.github.krysteq.neobank.ledger.EntryRequestAmountZeroException;
 import io.github.krysteq.neobank.ledger.InvalidEntriesRequest;
 import io.github.krysteq.neobank.transfers.IdempotencyKeyReusedException;
@@ -170,6 +173,36 @@ public class GlobalExceptionHandler {
                 exception.getMessage()
         );
         problemDetail.setTitle("Transfer rejected!");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(ExchangeRateNotFoundException.class)
+    public ProblemDetail handleExchangeRateNotFoundException(ExchangeRateNotFoundException exception) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND,
+                exception.getMessage()
+        );
+        problemDetail.setTitle("Rate not found!");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(SameCurrencyExchangeException.class)
+    public ProblemDetail handleSameCurrencyExchangeException(SameCurrencyExchangeException exception) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                exception.getMessage()
+        );
+        problemDetail.setTitle("Same currency exchange!");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(ExchangeAmountTooSmallException.class)
+    public ProblemDetail handleExchangeAmountTooSmallException(ExchangeAmountTooSmallException exception) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                exception.getMessage()
+        );
+        problemDetail.setTitle("Amount too small!");
         return problemDetail;
     }
 }
