@@ -10,12 +10,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.kafka.KafkaContainer;
+//import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.util.UUID;
 
-@SpringBootTest(properties = "fraud.max-transfers-per-minute=1000")
+@SpringBootTest(
+        properties = {
+                "fraud.max-transfers-per-minute=1000",
+                "outbox.relay.enabled=false",
+                "spring.kafka.listener.auto-startup=false"}
+)
 public abstract class AbstractIntegrationTest {
 
     @Autowired
@@ -30,13 +35,13 @@ public abstract class AbstractIntegrationTest {
     @ServiceConnection(name = "redis")
     private static GenericContainer<?> redis = new GenericContainer<>("redis:7").withExposedPorts(6379);
 
-    @ServiceConnection
-    private static KafkaContainer kafka = new KafkaContainer("apache/kafka:3.9.0");
+    //@ServiceConnection
+    //private static KafkaContainer kafka = new KafkaContainer("apache/kafka:3.9.0");
 
     static {
         postgres.start();
         redis.start();
-        kafka.start();
+      //  kafka.start();
     }
 
     public record initializationDTO(UUID userId, UUID accountId) {}
