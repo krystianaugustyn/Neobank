@@ -90,4 +90,12 @@ public class AccountService {
                 foundAccount.getCurrency()
         );
     }
+
+    public UUID getOwnerId(UUID accountId) {
+
+        Account account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new AccountNotFoundException());
+
+        return account.getUserId();
+    }
 }

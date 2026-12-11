@@ -34,14 +34,14 @@ public class OutboxEvent {
             String aggregateType,
             UUID aggregateId,
             String eventType,
-            String payload,
-            Instant publishedAt
+            String payload
     ) {
         this.aggregateType = aggregateType;
         this.aggregateId = aggregateId;
         this.eventType = eventType;
         this.payload = payload;
-        this.publishedAt = publishedAt;
+        this.createdAt = Instant.now();
+        this.publishedAt = null;
     }
 
     public void markPublished() {

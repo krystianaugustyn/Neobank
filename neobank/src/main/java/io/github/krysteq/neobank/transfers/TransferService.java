@@ -4,6 +4,9 @@ import io.github.krysteq.neobank.accounts.AccountResponse;
 import io.github.krysteq.neobank.accounts.AccountService;
 import io.github.krysteq.neobank.accounts.CurrencyMismatchException;
 import io.github.krysteq.neobank.common.PageResponse;
+import io.github.krysteq.neobank.common.events.TransferCompletedEvent;
+import io.github.krysteq.neobank.common.outbox.OutboxEvent;
+import io.github.krysteq.neobank.common.outbox.OutboxService;
 import io.github.krysteq.neobank.fraud.FraudService;
 import io.github.krysteq.neobank.ledger.EntryRequest;
 import io.github.krysteq.neobank.ledger.LedgerService;
@@ -13,6 +16,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,16 +32,20 @@ public class TransferService {
 
     private final FraudService fraudService;
 
+    private final OutboxService outboxService;
+
     public TransferService(
             AccountService accountService,
             LedgerService ledgerService,
             TransferRepository transferRepository,
-            FraudService fraudService
+            FraudService fraudService,
+            OutboxService outboxService
     ) {
         this.accountService = accountService;
         this.ledgerService = ledgerService;
         this.transferRepository = transferRepository;
         this.fraudService = fraudService;
+        this.outboxService = outboxService;
     }
 
     @Transactional
@@ -105,7 +113,20 @@ public class TransferService {
                 idempotencyKey
         );
 
-        transferRepository.save(transfer);
+        Transfer saved = transferRepository.save(transfer);
+
+        TransferCompletedEvent event = new TransferCompletedEvent(
+                saved.getId(),
+                accountService.getOwnerId(userAccount.id()),
+                accountService.getOwnerId(transferTarget.id()),
+                userAccount.id(),
+                transferTarget.id(),
+                dto.amount(),
+                userAccount.currency(),
+                Instant.now()
+        );
+
+        outboxService.record("TRANSFER", transfer.getId(), "TransferCompleted", event);
 
         fraudService.record(userId, dto.amount(), userAccount.currency());
 
