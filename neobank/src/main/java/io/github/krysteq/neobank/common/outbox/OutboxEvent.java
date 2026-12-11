@@ -48,4 +48,20 @@ public class OutboxEvent {
         publishedAt = Instant.now();
     }
 
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getAggregateId() {
+        return aggregateId;
+    }
+
+    public String getEventType() {
+        return eventType;
+    }
+
+    public String getPayload() {
+        return payload;
+    }
+
 }
