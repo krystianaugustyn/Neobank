@@ -2,6 +2,7 @@ package io.github.krysteq.neobank.notification;
 
 import io.github.krysteq.neobank.common.PageResponse;
 import io.github.krysteq.neobank.common.events.TransferCompletedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -15,10 +16,14 @@ public class NotificationService {
 
     private final NotificationRepository notificationRepository;
 
+    private final ApplicationEventPublisher applicationEventPublisher;
+
     public NotificationService(
-            NotificationRepository notificationRepository
+            NotificationRepository notificationRepository,
+            ApplicationEventPublisher applicationEventPublisher
     ) {
         this.notificationRepository = notificationRepository;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     @Transactional
@@ -26,7 +31,7 @@ public class NotificationService {
 
         if (!notificationRepository.existsByEventIdAndUserId(eventId, event.receiverUserId())) {
 
-            notificationRepository.save(
+            Notification notification = notificationRepository.save(
                     new Notification(
                             event.receiverUserId(),
                             eventId,
@@ -35,18 +40,26 @@ public class NotificationService {
                     )
             );
 
+            applicationEventPublisher.publishEvent(
+                    new NotificationCreatedEvent(event.receiverUserId(), toResponse(notification))
+            );
+
         }
 
 
         if (!notificationRepository.existsByEventIdAndUserId(eventId, event.senderUserId())) {
 
-            notificationRepository.save(
+            Notification notification = notificationRepository.save(
                     new Notification(
                             event.senderUserId(),
                             eventId,
                             "TRANSFER",
                             "You send transfer for amount: " + event.amount() + " " + event.currency()
                     )
+            );
+
+            applicationEventPublisher.publishEvent(
+                    new NotificationCreatedEvent(event.senderUserId(), toResponse(notification))
             );
 
         }
@@ -70,14 +83,19 @@ public class NotificationService {
                 findByUserIdOrderByCreatedAtDesc(userId, PageRequest.of(page, size));
 
         List<NotificationResponse> items = results.getContent().stream()
-                .map(notification -> new NotificationResponse(
-                        notification.getId(),
-                        notification.getType(),
-                        notification.getMessage(),
-                        notification.getRead(),
-                        notification.getCreatedAt()
-                )).toList();
+                .map(notification -> toResponse(notification)
+                ).toList();
 
         return new PageResponse<>(items, page, size, results.getTotalElements());
+    }
+
+    private NotificationResponse toResponse(Notification notification) {
+        return new NotificationResponse(
+                notification.getId(),
+                notification.getType(),
+                notification.getMessage(),
+                notification.getRead(),
+                notification.getCreatedAt()
+        );
     }
 }
