@@ -47,6 +47,7 @@ dependencies {
 
 	implementation 'org.springframework.boot:spring-boot-starter-kafka'
 	testImplementation 'org.testcontainers:testcontainers-kafka'
+
 }
 
 tasks.named('test') {
