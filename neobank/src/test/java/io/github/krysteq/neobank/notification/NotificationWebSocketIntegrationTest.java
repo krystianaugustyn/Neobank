@@ -1,0 +1,86 @@
+package io.github.krysteq.neobank.notification;
+
+import io.github.krysteq.neobank.AbstractKafkaIntegrationTest;
+import io.github.krysteq.neobank.auth.domain.UserRepository;
+import io.github.krysteq.neobank.auth.service.JwtService;
+import io.github.krysteq.neobank.ledger.LedgerService;
+import io.github.krysteq.neobank.transfers.TransferRequest;
+import io.github.krysteq.neobank.transfers.TransferService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.web.socket.TextMessage;
+import org.springframework.web.socket.WebSocketSession;
+import org.springframework.web.socket.client.standard.StandardWebSocketClient;
+import org.springframework.web.socket.handler.TextWebSocketHandler;
+import tools.jackson.databind.ObjectMapper;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+public class NotificationWebSocketIntegrationTest extends AbstractKafkaIntegrationTest {
+
+    @LocalServerPort
+    private int port;
+
+    @Autowired
+    private LedgerService ledgerService;
+
+    @Autowired
+    private TransferService transferService;
+
+    @Autowired
+    private JwtService jwtService;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    private final List<WebSocketSession> openSessions = new ArrayList<>();
+
+    @AfterEach
+    void closeSessions() throws IOException {
+        for (WebSocketSession session : openSessions) {
+            if (session.isOpen()) {
+                session.close();
+            }
+        }
+        openSessions.clear();
+    }
+
+    private String tokenFor(UUID userId) {
+        return jwtService.generateToken(userRepository.findById(userId).orElseThrow());
+    }
+
+    private WebSocketSession connect(CollectingHandler handler, String token) throws Exception {
+        String url = "ws://localhost:" + port + "/ws/notifications" + (token == null ? "" : "?token=" + token);
+        WebSocketSession session = new StandardWebSocketClient()
+                .execute(handler, url)
+                .get(10, TimeUnit.SECONDS);
+        openSessions.add(session);
+        return session;
+    }
+
+    private static class CollectingHandler extends TextWebSocketHandler {
+
+        final BlockingQueue<String> messages = new LinkedBlockingQueue<>();
+
+        @Override
+        protected void handleTextMessage(WebSocketSession session, TextMessage message) {
+            messages.add(message.getPayload());
+        }
+    }
+}

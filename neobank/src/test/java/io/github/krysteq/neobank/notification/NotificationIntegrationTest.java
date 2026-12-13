@@ -1,17 +1,14 @@
 package io.github.krysteq.neobank.notification;
 
-import io.github.krysteq.neobank.AbstractIntegrationTest;
+import io.github.krysteq.neobank.AbstractKafkaIntegrationTest;
 import io.github.krysteq.neobank.common.events.TransferCompletedEvent;
 import io.github.krysteq.neobank.ledger.LedgerService;
 import io.github.krysteq.neobank.transfers.TransferRequest;
 import io.github.krysteq.neobank.transfers.TransferService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.kafka.KafkaContainer;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -22,8 +19,7 @@ import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.assertj.core.api.Assertions.assertThat;
 
-@TestPropertySource(properties = {"outbox.relay.enabled=true", "spring.kafka.listener.auto-startup=true"})
-public class NotificationIntegrationTest extends AbstractIntegrationTest {
+public class NotificationIntegrationTest extends AbstractKafkaIntegrationTest {
 
     @Autowired
     private LedgerService ledgerService;
@@ -36,13 +32,6 @@ public class NotificationIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
     private NotificationService notificationService;
-
-    @ServiceConnection
-    private static KafkaContainer kafka = new KafkaContainer("apache/kafka:3.8.0");
-
-    static {
-        kafka.start();
-    }
 
     @Test
     void transferCreatesNotificationsForBothUsers() {
