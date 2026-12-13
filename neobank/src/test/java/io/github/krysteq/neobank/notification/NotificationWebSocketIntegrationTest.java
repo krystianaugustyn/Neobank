@@ -61,9 +61,20 @@ public class NotificationWebSocketIntegrationTest extends AbstractKafkaIntegrati
         openSessions.clear();
     }
 
+    @Test
+    void connectionWithoutTokenIsRejected() {
+        assertThrows(ExecutionException.class, () -> connect(new CollectingHandler(), null));
+    }
+
+    @Test
+    void connectionWithInvalidTokenIsRejected() {
+        assertThrows(ExecutionException.class, () -> connect(new CollectingHandler(), "not-a-valid-token"));
+    }
+
     private String tokenFor(UUID userId) {
         return jwtService.generateToken(userRepository.findById(userId).orElseThrow());
     }
+
 
     private WebSocketSession connect(CollectingHandler handler, String token) throws Exception {
         String url = "ws://localhost:" + port + "/ws/notifications" + (token == null ? "" : "?token=" + token);
