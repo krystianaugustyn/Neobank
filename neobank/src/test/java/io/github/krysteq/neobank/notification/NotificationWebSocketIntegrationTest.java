@@ -62,6 +62,32 @@ public class NotificationWebSocketIntegrationTest extends AbstractKafkaIntegrati
     }
 
     @Test
+    void userDoesNotReceiveNotificationsOfOtherUsers() throws Exception {
+
+        initializationDTO sender = initializeUser();
+        initializationDTO receiver = initializeUser();
+        initializationDTO bystander = initializeUser();
+        ledgerService.deposit(sender.userId(), sender.accountId(), new BigDecimal("1000"));
+
+        CollectingHandler receiverInbox = new CollectingHandler();
+        CollectingHandler bystanderInbox = new CollectingHandler();
+        connect(receiverInbox, tokenFor(receiver.userId()));
+        connect(bystanderInbox, tokenFor(bystander.userId()));
+
+        transferService.transfer(
+                sender.userId(),
+                new TransferRequest(sender.accountId(), receiver.accountId(), new BigDecimal("100")),
+                "ws-transfer-3"
+        );
+
+        // czekamy, aż powiadomienie na pewno przeszło cały przepływ (dotarło do odbiorcy)
+        assertThat(receiverInbox.messages.poll(20, TimeUnit.SECONDS)).isNotNull();
+
+        // postronny użytkownik nie dostał nic
+        assertThat(bystanderInbox.messages.poll(2, TimeUnit.SECONDS)).isNull();
+    }
+
+    @Test
     void connectionWithoutTokenIsRejected() {
         assertThrows(ExecutionException.class, () -> connect(new CollectingHandler(), null));
     }
