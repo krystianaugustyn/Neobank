@@ -38,25 +38,6 @@ public class GlobalExceptionHandler {
 
 
 
-    @ExceptionHandler(EntryRequestAmountZeroException.class)
-    public ProblemDetail handleEntryRequestAmountZeroException(EntryRequestAmountZeroException exception) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                exception.getMessage()
-        );
-        problemDetail.setTitle("Transaction amount cannot be 0!");
-        return problemDetail;
-    }
-
-    @ExceptionHandler(InvalidEntriesRequest.class)
-    public ProblemDetail handleInvalidEntriesRequest(InvalidEntriesRequest exception) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                exception.getMessage()
-        );
-        problemDetail.setTitle("Invalid Entry request!");
-        return problemDetail;
-    }
 
     @ExceptionHandler(SameAccountTransferException.class)
     public ProblemDetail handleSameAccountTransferException(SameAccountTransferException exception) {
