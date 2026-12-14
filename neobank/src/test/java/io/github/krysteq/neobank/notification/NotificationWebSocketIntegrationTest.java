@@ -87,6 +87,33 @@ public class NotificationWebSocketIntegrationTest extends AbstractKafkaIntegrati
     }
 
     @Test
+    void senderAndReceiverEachGetTheirOwnNotification() throws Exception {
+
+        initializationDTO sender = initializeUser();
+        initializationDTO receiver = initializeUser();
+        ledgerService.deposit(sender.userId(), sender.accountId(), new BigDecimal("1000"));
+
+        CollectingHandler senderInbox = new CollectingHandler();
+        CollectingHandler receiverInbox = new CollectingHandler();
+        connect(senderInbox, tokenFor(sender.userId()));
+        connect(receiverInbox, tokenFor(receiver.userId()));
+
+        transferService.transfer(
+                sender.userId(),
+                new TransferRequest(sender.accountId(), receiver.accountId(), new BigDecimal("100")),
+                "ws-transfer-2"
+        );
+
+        String senderJson = senderInbox.messages.poll(20, TimeUnit.SECONDS);
+        String receiverJson = receiverInbox.messages.poll(20, TimeUnit.SECONDS);
+
+        assertThat(senderJson).isNotNull();
+        assertThat(receiverJson).isNotNull();
+        assertThat(objectMapper.readValue(senderJson, NotificationResponse.class).message()).contains("send");
+        assertThat(objectMapper.readValue(receiverJson, NotificationResponse.class).message()).contains("receive");
+    }
+
+    @Test
     void userDoesNotReceiveNotificationsOfOtherUsers() throws Exception {
 
         initializationDTO sender = initializeUser();
@@ -105,10 +132,8 @@ public class NotificationWebSocketIntegrationTest extends AbstractKafkaIntegrati
                 "ws-transfer-3"
         );
 
-        // czekamy, aż powiadomienie na pewno przeszło cały przepływ (dotarło do odbiorcy)
         assertThat(receiverInbox.messages.poll(20, TimeUnit.SECONDS)).isNotNull();
 
-        // postronny użytkownik nie dostał nic
         assertThat(bystanderInbox.messages.poll(2, TimeUnit.SECONDS)).isNull();
     }
 
@@ -125,7 +150,6 @@ public class NotificationWebSocketIntegrationTest extends AbstractKafkaIntegrati
     private String tokenFor(UUID userId) {
         return jwtService.generateToken(userRepository.findById(userId).orElseThrow());
     }
-
 
     private WebSocketSession connect(CollectingHandler handler, String token) throws Exception {
         String url = "ws://localhost:" + port + "/ws/notifications" + (token == null ? "" : "?token=" + token);
