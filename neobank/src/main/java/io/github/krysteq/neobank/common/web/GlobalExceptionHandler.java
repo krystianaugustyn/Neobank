@@ -86,16 +86,4 @@ public class GlobalExceptionHandler {
         return problemDetail;
     }
 
-
-
-
-
-
-
-    @ExceptionHandler(NotificationNotFoundException.class)
-    public ProblemDetail handleNotificationNotFound(NotificationNotFoundException ex) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
-        pd.setTitle("Notification not found");
-        return pd;
-    }
 }
