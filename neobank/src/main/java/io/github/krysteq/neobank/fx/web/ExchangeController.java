@@ -1,5 +1,8 @@
-package io.github.krysteq.neobank.fx;
+package io.github.krysteq.neobank.fx.web;
 
+import io.github.krysteq.neobank.fx.ExchangeRequest;
+import io.github.krysteq.neobank.fx.ExchangeResponse;
+import io.github.krysteq.neobank.fx.ExchangeService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

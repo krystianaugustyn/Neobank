@@ -2,6 +2,10 @@ package io.github.krysteq.neobank.fx;
 
 import io.github.krysteq.neobank.accounts.AccountResponse;
 import io.github.krysteq.neobank.accounts.AccountService;
+import io.github.krysteq.neobank.fx.domain.Exchange;
+import io.github.krysteq.neobank.fx.domain.ExchangeRate;
+import io.github.krysteq.neobank.fx.domain.ExchangeRateRepository;
+import io.github.krysteq.neobank.fx.domain.ExchangeRepository;
 import io.github.krysteq.neobank.ledger.EntryRequest;
 import io.github.krysteq.neobank.ledger.LedgerService;
 import io.github.krysteq.neobank.ledger.TransactionType;

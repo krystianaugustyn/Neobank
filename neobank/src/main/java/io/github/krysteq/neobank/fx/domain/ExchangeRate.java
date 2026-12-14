@@ -1,4 +1,4 @@
-package io.github.krysteq.neobank.fx;
+package io.github.krysteq.neobank.fx.domain;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

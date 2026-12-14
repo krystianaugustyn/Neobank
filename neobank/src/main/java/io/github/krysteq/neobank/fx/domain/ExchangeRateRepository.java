@@ -1,4 +1,4 @@
-package io.github.krysteq.neobank.fx;
+package io.github.krysteq.neobank.fx.domain;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
