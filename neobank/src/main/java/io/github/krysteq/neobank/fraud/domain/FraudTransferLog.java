@@ -1,4 +1,4 @@
-package io.github.krysteq.neobank.fraud;
+package io.github.krysteq.neobank.fraud.domain;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

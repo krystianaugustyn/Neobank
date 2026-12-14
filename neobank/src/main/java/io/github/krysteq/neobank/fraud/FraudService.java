@@ -1,5 +1,7 @@
 package io.github.krysteq.neobank.fraud;
 
+import io.github.krysteq.neobank.fraud.domain.FraudTransferLog;
+import io.github.krysteq.neobank.fraud.domain.FraudTransferLogRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
