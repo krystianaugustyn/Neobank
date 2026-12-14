@@ -106,35 +106,10 @@ public class GlobalExceptionHandler {
     }
 
 
-    @ExceptionHandler(ExchangeRateNotFoundException.class)
-    public ProblemDetail handleExchangeRateNotFoundException(ExchangeRateNotFoundException exception) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND,
-                exception.getMessage()
-        );
-        problemDetail.setTitle("Rate not found!");
-        return problemDetail;
-    }
 
-    @ExceptionHandler(SameCurrencyExchangeException.class)
-    public ProblemDetail handleSameCurrencyExchangeException(SameCurrencyExchangeException exception) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,
-                exception.getMessage()
-        );
-        problemDetail.setTitle("Same currency exchange!");
-        return problemDetail;
-    }
 
-    @ExceptionHandler(ExchangeAmountTooSmallException.class)
-    public ProblemDetail handleExchangeAmountTooSmallException(ExchangeAmountTooSmallException exception) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,
-                exception.getMessage()
-        );
-        problemDetail.setTitle("Amount too small!");
-        return problemDetail;
-    }
+
+
 
     @ExceptionHandler(NotificationNotFoundException.class)
     public ProblemDetail handleNotificationNotFound(NotificationNotFoundException ex) {
