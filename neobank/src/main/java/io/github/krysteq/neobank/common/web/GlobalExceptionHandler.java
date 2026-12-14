@@ -70,35 +70,10 @@ public class GlobalExceptionHandler {
         return problemDetail;
     }
 
-    @ExceptionHandler(InsufficientFundsException.class)
-    public ProblemDetail handleInsufficientFundsException(InsufficientFundsException exception) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.CONFLICT,
-                exception.getMessage()
-        );
-        problemDetail.setTitle("User cannot have balance < 0!");
-        return problemDetail;
-    }
 
-    @ExceptionHandler(AccountNotFoundException.class)
-    public ProblemDetail handleAccountNotFoundException(AccountNotFoundException exception) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND,
-                exception.getMessage()
-        );
-        problemDetail.setTitle("Account did not exists or user did not have this account!");
-        return problemDetail;
-    }
 
-    @ExceptionHandler(CurrencyMismatchException.class)
-    public ProblemDetail handleCurrencyMismatchException(CurrencyMismatchException exception) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.CONFLICT,
-                exception.getMessage()
-        );
-        problemDetail.setTitle("Wrong amtch with account currency!");
-        return problemDetail;
-    }
+
+
 
     @ExceptionHandler(EntryRequestAmountZeroException.class)
     public ProblemDetail handleEntryRequestAmountZeroException(EntryRequestAmountZeroException exception) {
