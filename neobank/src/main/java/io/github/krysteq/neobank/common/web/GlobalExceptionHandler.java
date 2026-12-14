@@ -1,21 +1,5 @@
 package io.github.krysteq.neobank.common.web;
 
-import io.github.krysteq.neobank.accounts.AccountNotFoundException;
-import io.github.krysteq.neobank.accounts.CurrencyMismatchException;
-import io.github.krysteq.neobank.accounts.InsufficientFundsException;
-import io.github.krysteq.neobank.auth.EmailAlreadyExist;
-import io.github.krysteq.neobank.auth.InvalidCredentialsException;
-import io.github.krysteq.neobank.auth.InvalidRefreshTokenException;
-import io.github.krysteq.neobank.auth.UserDidNotExists;
-import io.github.krysteq.neobank.fraud.FraudRejectedException;
-import io.github.krysteq.neobank.fx.ExchangeAmountTooSmallException;
-import io.github.krysteq.neobank.fx.ExchangeRateNotFoundException;
-import io.github.krysteq.neobank.fx.SameCurrencyExchangeException;
-import io.github.krysteq.neobank.ledger.EntryRequestAmountZeroException;
-import io.github.krysteq.neobank.ledger.InvalidEntriesRequest;
-import io.github.krysteq.neobank.notification.NotificationNotFoundException;
-import io.github.krysteq.neobank.transfers.IdempotencyKeyReusedException;
-import io.github.krysteq.neobank.transfers.SameAccountTransferException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -29,35 +13,6 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
-
-
-
-
-
-
-
-
-
-    @ExceptionHandler(SameAccountTransferException.class)
-    public ProblemDetail handleSameAccountTransferException(SameAccountTransferException exception) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,
-                exception.getMessage()
-        );
-        problemDetail.setTitle("Same accounts to send money!");
-        return problemDetail;
-    }
-
-    @ExceptionHandler(IdempotencyKeyReusedException.class)
-    public ProblemDetail handleIdempotencyKeyReusedException(IdempotencyKeyReusedException exception) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.CONFLICT,
-                exception.getMessage()
-        );
-        problemDetail.setTitle("Idempotency key is already used!");
-        return problemDetail;
-    }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException exception) {
