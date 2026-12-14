@@ -1,6 +1,5 @@
-package io.github.krysteq.neobank.auth.security;
+package io.github.krysteq.neobank.auth;
 
-import io.github.krysteq.neobank.auth.service.JwtService;
 import io.github.krysteq.neobank.common.ratelimit.RateLimitFilter;
 import io.github.krysteq.neobank.common.ratelimit.RateLimitProperties;
 import io.github.krysteq.neobank.common.ratelimit.RateLimitService;

@@ -2,7 +2,7 @@ package io.github.krysteq.neobank.notification;
 
 import io.github.krysteq.neobank.AbstractKafkaIntegrationTest;
 import io.github.krysteq.neobank.auth.domain.UserRepository;
-import io.github.krysteq.neobank.auth.service.JwtService;
+import io.github.krysteq.neobank.auth.JwtService;
 import io.github.krysteq.neobank.ledger.LedgerService;
 import io.github.krysteq.neobank.transfers.TransferRequest;
 import io.github.krysteq.neobank.transfers.TransferService;

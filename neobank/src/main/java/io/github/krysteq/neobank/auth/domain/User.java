@@ -1,5 +1,6 @@
 package io.github.krysteq.neobank.auth.domain;
 
+import io.github.krysteq.neobank.auth.UserRoles;
 import jakarta.persistence.*;
 
 import java.time.Instant;

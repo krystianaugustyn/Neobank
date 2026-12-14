@@ -1,4 +1,4 @@
-package io.github.krysteq.neobank.auth.web;
+package io.github.krysteq.neobank.auth;
 
 public record LoginResponse(
         String token,

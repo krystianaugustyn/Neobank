@@ -1,4 +1,4 @@
-package io.github.krysteq.neobank.auth.exception;
+package io.github.krysteq.neobank.auth;
 
 public class InvalidRefreshTokenException extends RuntimeException {
     public InvalidRefreshTokenException() {

@@ -1,6 +1,6 @@
 package io.github.krysteq.neobank.notification.websocket;
 
-import io.github.krysteq.neobank.auth.service.JwtService;
+import io.github.krysteq.neobank.auth.JwtService;
 import io.jsonwebtoken.Claims;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;

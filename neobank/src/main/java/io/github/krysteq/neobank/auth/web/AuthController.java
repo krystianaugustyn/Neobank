@@ -1,6 +1,6 @@
 package io.github.krysteq.neobank.auth.web;
 
-import io.github.krysteq.neobank.auth.service.AuthService;
+import io.github.krysteq.neobank.auth.*;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

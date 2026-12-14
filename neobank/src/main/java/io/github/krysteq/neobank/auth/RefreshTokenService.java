@@ -1,4 +1,4 @@
-package io.github.krysteq.neobank.auth.service;
+package io.github.krysteq.neobank.auth;
 
 import io.github.krysteq.neobank.auth.domain.RefreshToken;
 import io.github.krysteq.neobank.auth.domain.RefreshTokenRepository;
