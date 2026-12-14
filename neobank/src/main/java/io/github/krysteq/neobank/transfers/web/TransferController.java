@@ -1,6 +1,10 @@
-package io.github.krysteq.neobank.transfers;
+package io.github.krysteq.neobank.transfers.web;
 
 import io.github.krysteq.neobank.common.PageResponse;
+import io.github.krysteq.neobank.transfers.TransferHistoryItem;
+import io.github.krysteq.neobank.transfers.TransferRequest;
+import io.github.krysteq.neobank.transfers.TransferResponse;
+import io.github.krysteq.neobank.transfers.TransferService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

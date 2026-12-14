@@ -1,4 +1,4 @@
-package io.github.krysteq.neobank.transfers;
+package io.github.krysteq.neobank.transfers.domain;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

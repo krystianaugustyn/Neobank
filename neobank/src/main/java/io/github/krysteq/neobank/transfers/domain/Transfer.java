@@ -1,5 +1,6 @@
-package io.github.krysteq.neobank.transfers;
+package io.github.krysteq.neobank.transfers.domain;
 
+import io.github.krysteq.neobank.transfers.TransferStatus;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
