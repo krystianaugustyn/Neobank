@@ -2,6 +2,8 @@ package io.github.krysteq.neobank.notification;
 
 import io.github.krysteq.neobank.common.PageResponse;
 import io.github.krysteq.neobank.common.events.TransferCompletedEvent;
+import io.github.krysteq.neobank.notification.domain.Notification;
+import io.github.krysteq.neobank.notification.domain.NotificationRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;

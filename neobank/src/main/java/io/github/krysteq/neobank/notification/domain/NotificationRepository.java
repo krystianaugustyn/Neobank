@@ -1,4 +1,4 @@
-package io.github.krysteq.neobank.notification;
+package io.github.krysteq.neobank.notification.domain;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

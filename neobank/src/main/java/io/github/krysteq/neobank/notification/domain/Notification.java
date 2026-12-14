@@ -1,4 +1,4 @@
-package io.github.krysteq.neobank.notification;
+package io.github.krysteq.neobank.notification.domain;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

@@ -3,6 +3,8 @@ package io.github.krysteq.neobank.notification;
 import io.github.krysteq.neobank.AbstractKafkaIntegrationTest;
 import io.github.krysteq.neobank.common.events.TransferCompletedEvent;
 import io.github.krysteq.neobank.ledger.LedgerService;
+import io.github.krysteq.neobank.notification.domain.Notification;
+import io.github.krysteq.neobank.notification.domain.NotificationRepository;
 import io.github.krysteq.neobank.transfers.TransferRequest;
 import io.github.krysteq.neobank.transfers.TransferService;
 import org.junit.jupiter.api.Test;

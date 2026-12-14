@@ -1,6 +1,8 @@
-package io.github.krysteq.neobank.notification;
+package io.github.krysteq.neobank.notification.web;
 
 import io.github.krysteq.neobank.common.PageResponse;
+import io.github.krysteq.neobank.notification.NotificationResponse;
+import io.github.krysteq.neobank.notification.NotificationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
