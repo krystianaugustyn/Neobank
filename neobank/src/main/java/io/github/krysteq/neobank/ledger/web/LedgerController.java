@@ -1,6 +1,10 @@
-package io.github.krysteq.neobank.ledger;
+package io.github.krysteq.neobank.ledger.web;
 
 import io.github.krysteq.neobank.common.PageResponse;
+import io.github.krysteq.neobank.ledger.DepositRequest;
+import io.github.krysteq.neobank.ledger.DepositResponse;
+import io.github.krysteq.neobank.ledger.EntryResponse;
+import io.github.krysteq.neobank.ledger.LedgerService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

@@ -1,5 +1,6 @@
-package io.github.krysteq.neobank.ledger;
+package io.github.krysteq.neobank.ledger.domain;
 
+import io.github.krysteq.neobank.ledger.TransactionType;
 import jakarta.persistence.*;
 
 import java.time.Instant;

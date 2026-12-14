@@ -1,4 +1,4 @@
-package io.github.krysteq.neobank.ledger;
+package io.github.krysteq.neobank.ledger.domain;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

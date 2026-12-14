@@ -1,4 +1,4 @@
-package io.github.krysteq.neobank.ledger;
+package io.github.krysteq.neobank.ledger.domain;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
