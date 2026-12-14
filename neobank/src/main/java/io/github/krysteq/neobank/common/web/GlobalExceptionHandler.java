@@ -105,15 +105,6 @@ public class GlobalExceptionHandler {
         return problemDetail;
     }
 
-    @ExceptionHandler(FraudRejectedException.class)
-    public ProblemDetail handleFraudRejectedException(FraudRejectedException exception) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.UNPROCESSABLE_CONTENT,
-                exception.getMessage()
-        );
-        problemDetail.setTitle("Transfer rejected!");
-        return problemDetail;
-    }
 
     @ExceptionHandler(ExchangeRateNotFoundException.class)
     public ProblemDetail handleExchangeRateNotFoundException(ExchangeRateNotFoundException exception) {
