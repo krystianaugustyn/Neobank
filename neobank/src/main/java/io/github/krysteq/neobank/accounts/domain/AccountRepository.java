@@ -1,5 +1,6 @@
-package io.github.krysteq.neobank.accounts;
+package io.github.krysteq.neobank.accounts.domain;
 
+import io.github.krysteq.neobank.accounts.AccountType;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;

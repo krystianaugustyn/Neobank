@@ -1,5 +1,7 @@
 package io.github.krysteq.neobank.accounts;
 
+import io.github.krysteq.neobank.accounts.domain.Account;
+import io.github.krysteq.neobank.accounts.domain.AccountRepository;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -1,5 +1,8 @@
-package io.github.krysteq.neobank.accounts;
+package io.github.krysteq.neobank.accounts.web;
 
+import io.github.krysteq.neobank.accounts.AccountResponse;
+import io.github.krysteq.neobank.accounts.AccountService;
+import io.github.krysteq.neobank.accounts.AddAccountDTO;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

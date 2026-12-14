@@ -1,5 +1,7 @@
-package io.github.krysteq.neobank.accounts;
+package io.github.krysteq.neobank.accounts.domain;
 
+import io.github.krysteq.neobank.accounts.AccountType;
+import io.github.krysteq.neobank.accounts.InsufficientFundsException;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
