@@ -1,11 +1,11 @@
-import './App.css'
+import { useState } from 'react'
+import Login from './Login'
 
-function App() {
+export default function App() {
+  const [token, setToken] = useState<string | null>(null)
 
-  return (
-    <>
-    </>
-  )
+  if (!token) {
+    return <Login onLoggedIn={setToken} />
+  }
+  return <h1>Zalogowano!</h1>
 }
-
-export default App
