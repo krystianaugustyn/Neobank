@@ -1,4 +1,5 @@
 import {useState} from "react";
+import {apiFetch} from '../api/clients';
 
 export default function Login({ onLoggedIn }: { onLoggedIn: (token: string) => void }) {
 
@@ -20,7 +21,10 @@ export default function Login({ onLoggedIn }: { onLoggedIn: (token: string) => v
             return
         }
 
-        const data = await response.json()
+        const data = await apiFetch<{ accessToken: string }>('/api/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({ email, password }),
+        })
         onLoggedIn(data.accessToken)
 
     }
