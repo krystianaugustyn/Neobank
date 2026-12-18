@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {apiFetch} from '../api/clients';
+import {ApiError, apiFetch, setAuthToken} from '../api/clients';
 
 export default function Login({ onLoggedIn }: { onLoggedIn: (token: string) => void }) {
 
@@ -8,25 +8,18 @@ export default function Login({ onLoggedIn }: { onLoggedIn: (token: string) => v
     const [error, setError] = useState("");
 
     async function handleLogin() {
-
-        setError('')
-        const response = await fetch('/api/auth/login', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({email, password}),
-        })
-
-        if (!response.ok) {
-            setError('Wrong email or password!')
-            return
+        setError("");
+        try {
+            const data = await apiFetch<{ accessToken: string }>("/api/auth/login", {
+                method: "POST",
+                body: JSON.stringify({ email, password }),
+            });
+            setAuthToken(data.accessToken);
+            onLoggedIn(data.accessToken);
+        } catch (e) {
+            if (e instanceof ApiError) setError(e.message);
+            else setError("Nie udało się połączyć z serwerem");
         }
-
-        const data = await apiFetch<{ accessToken: string }>('/api/auth/login', {
-            method: 'POST',
-            body: JSON.stringify({ email, password }),
-        })
-        onLoggedIn(data.accessToken)
-
     }
 
     return (
@@ -39,3 +32,5 @@ export default function Login({ onLoggedIn }: { onLoggedIn: (token: string) => v
     )
 
 }
+
+
