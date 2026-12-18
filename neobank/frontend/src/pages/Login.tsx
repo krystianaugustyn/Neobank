@@ -1,7 +1,12 @@
 import {useState} from "react";
-import {ApiError, apiFetch, setAuthToken} from '../api/clients';
+import {ApiError, apiFetch} from '../api/clients';
+import {useAuth} from "../auth/AuthContex.tsx";
+import {useNavigate} from "react-router-dom";
 
-export default function Login({ onLoggedIn }: { onLoggedIn: (token: string) => void }) {
+export default function Login() {
+
+    const { login } = useAuth()
+    const navigate = useNavigate()
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -14,8 +19,10 @@ export default function Login({ onLoggedIn }: { onLoggedIn: (token: string) => v
                 method: "POST",
                 body: JSON.stringify({ email, password }),
             });
-            setAuthToken(data.accessToken);
-            onLoggedIn(data.accessToken);
+
+            login(data.accessToken)
+            navigate('/accounts')
+
         } catch (e) {
             if (e instanceof ApiError) setError(e.message);
             else setError("Nie udało się połączyć z serwerem");
