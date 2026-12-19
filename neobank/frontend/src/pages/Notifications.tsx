@@ -1,21 +1,7 @@
 import { useEffect, useState } from "react";
-import { ApiError, apiFetch } from "../api/clients";
+import {ApiError, apiFetch, getErrorMessage} from "../api/clients";
 import { useAuth } from "../auth/AuthContex";
-
-type NotificationItem = {
-    id: string;
-    type: string;
-    message: string;
-    read: boolean;
-    createdAt: string;
-};
-
-type NotificationPage = {
-    items: NotificationItem[],
-    page: number,
-    size: number,
-    totalElements: number
-}
+import type { NotificationItem, Page } from "../types.ts"
 
 export default function Notifications() {
     const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -28,13 +14,12 @@ export default function Notifications() {
         async function load() {
             setError("");
             try {
-                const data = await apiFetch<NotificationPage>(
+                const data = await apiFetch<Page<NotificationItem>>(
                     "/api/notifications"
                 );
                 setNotifications(data.items ?? []);
             } catch (exception) {
-                if (exception instanceof ApiError) setError(exception.message);
-                else setError("Can not connect to the server!");
+                setError(getErrorMessage(exception))
             } finally {
                 setLoading(false);
             }
@@ -80,8 +65,7 @@ export default function Notifications() {
                 prev.map((n) => (n.id === id ? { ...n, read: true } : n))
             );
         } catch (exception) {
-            if (exception instanceof ApiError) setError(exception.message);
-            else setError("Can not connect to the server!");
+            setError(getErrorMessage(exception))
         }
     }
 

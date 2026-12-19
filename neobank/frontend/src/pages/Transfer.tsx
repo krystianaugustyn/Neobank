@@ -1,12 +1,6 @@
 import {type FormEvent, useEffect, useRef, useState} from "react";
-import {ApiError, apiFetch} from "../api/clients.ts";
-
-type Account = {
-    id: string,
-    balance: number,
-    currency: string
-}
-
+import {ApiError, apiFetch, getErrorMessage} from "../api/clients.ts";
+import type { Account } from "../types.ts"
 
 export default function Transfer() {
 
@@ -31,8 +25,7 @@ export default function Transfer() {
                 setAccounts(data);
                 if (data.length > 0) setFromAccountId(data[0].id);
             } catch(exception) {
-                if (exception instanceof ApiError) setError(exception.message);
-                else setError("Nie udało się połączyć z serwerem");
+                setError(getErrorMessage(exception))
             }
         }
 
@@ -82,7 +75,7 @@ export default function Transfer() {
                 else if (exception.status === 429) setError("Too many attempts, try again later");
                 else setError(exception.message);
             } else {
-                setError("Can not connect to the server!");
+                setError(getErrorMessage(exception))
             }
         } finally {
             setLoading(false);

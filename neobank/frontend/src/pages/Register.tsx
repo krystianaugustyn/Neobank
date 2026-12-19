@@ -1,8 +1,7 @@
 import { useState} from "react";
 import type { FormEvent } from "react";
-import {ApiError, apiFetch} from "../api/clients.ts";
+import {ApiError, apiFetch, getErrorMessage} from "../api/clients.ts";
 import { useNavigate, Link } from "react-router-dom";
-
 
 export default function Register() {
 
@@ -28,8 +27,7 @@ export default function Register() {
 
             navigate('/login')
         } catch (exception) {
-            if (exception instanceof ApiError) setError(exception.message);
-            else setError("Nie udało się połączyć z serwerem");
+            setError(getErrorMessage(exception))
         } finally {
             setLoading(false);
         }

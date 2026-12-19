@@ -51,3 +51,8 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     }
     return response.json() as Promise<T>
 }
+
+export function getErrorMessage(e: unknown): string {
+    if (e instanceof ApiError) return e.message;
+    return "Can not connect to the server!";
+}

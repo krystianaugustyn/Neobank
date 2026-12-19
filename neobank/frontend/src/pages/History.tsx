@@ -1,23 +1,7 @@
 import {useEffect, useState} from "react";
-import {ApiError, apiFetch} from "../api/clients.ts";
-
-type TransferItem = {
-    id: string,
-    fromAccountId: string,
-    toAccountId: string,
-    amount: number,
-    currency: string,
-    status: string,
-    createdAt: string,
-    direction: string
-}
-
-type Page = {
-    items: TransferItem[],
-    page: number,
-    size: number,
-    totalElements: number
-}
+import {ApiError, apiFetch, getErrorMessage} from "../api/clients.ts";
+import type { TransferItem, Page } from "../types.ts"
+import {formatMoney} from "../utils/format.ts";
 
 export default function History() {
 
@@ -34,12 +18,11 @@ export default function History() {
             setLoading(true);
 
             try {
-                const data = await apiFetch<Page>(`/api/transfers?page=${page}&size=10`);
+                const data = await apiFetch<Page<TransferItem>>(`/api/transfers?page=${page}&size=10`);
                 setItems(data.items ?? []);
                 setTotalPages(Math.ceil(data.totalElements / data.size))
             } catch (exception) {
-                if (exception instanceof ApiError) setError(exception.message);
-                else setError("Can not conenct to the server!");
+                setError(getErrorMessage(exception))
             } finally {
                 setLoading(false);
             }
@@ -78,10 +61,7 @@ export default function History() {
                             <td>{item.fromAccountId.slice(0, 8)}…</td>
                             <td>{item.toAccountId.slice(0, 8)}…</td>
                             <td>
-                                {new Intl.NumberFormat("pl-PL", {
-                                    style: "currency",
-                                    currency: item.currency,
-                                }).format(item.amount)}
+                                {formatMoney(item.amount, item.currency)}
                             </td>
                             <td>{item.status}</td>
                         </tr>

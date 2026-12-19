@@ -1,19 +1,6 @@
 import {type FormEvent, useEffect, useRef, useState} from "react";
-import {ApiError, apiFetch} from "../api/clients.ts";
-
-type ExchangeResponse = {
-    fromAmount: number,
-    fromCurrency: string,
-    toAmount: number,
-    toCurrency: string,
-    rate: number
-}
-
-type Account = {
-    id: string,
-    balance: number,
-    currency: string
-}
+import {ApiError, apiFetch, getErrorMessage} from "../api/clients.ts";
+import type { Account, ExchangeResponse } from "../types.ts"
 
 export default function Exchange() {
 
@@ -41,8 +28,7 @@ export default function Exchange() {
                 if (data.length > 1) setToAccountId(data[1].id);
 
             } catch (exception) {
-                if (exception instanceof ApiError) setError(exception.message);
-                else setError("Can not connect to the server!");
+                setError(getErrorMessage(exception))
             } finally {
                 setLoadingAccounts(false);
             }
@@ -103,7 +89,7 @@ export default function Exchange() {
                 else if (exception.status === 429) setError("Too many attempts, try again later");
                 else setError(exception.message);
             } else {
-                setError("Can not connect to the server!");
+                setError(getErrorMessage(exception))
             }
         } finally {
             setSubmitting(false);

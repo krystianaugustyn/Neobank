@@ -1,11 +1,7 @@
 import {type FormEvent, useEffect, useState} from "react";
-import {ApiError, apiFetch} from "../api/clients.ts";
-
-type Account = {
-    id: string,
-    balance: number,
-    currency: string
-}
+import {ApiError, apiFetch, getErrorMessage} from "../api/clients.ts";
+import type { Account } from "../types.ts"
+import {formatMoney} from "../utils/format.ts";
 
 const CURRENCIES = ["PLN", "USD", "EUR"];
 
@@ -32,8 +28,7 @@ export default function Accounts() {
                 setAccounts(data);
 
             } catch (exception) {
-                if (exception instanceof ApiError) setError(exception.message);
-                else setError("Nie udało się połączyć z serwerem");
+                setError(getErrorMessage(exception))
             } finally {
                 setLoading(false);
             }
@@ -49,15 +44,14 @@ export default function Accounts() {
         setCreating(true);
 
         try {
-            const response = await apiFetch("/api/accounts", {
+            await apiFetch("/api/accounts", {
                 method: "POST",
                 body: JSON.stringify({ currency })
             })
 
             setAccounts((prev) => [...prev, {id: crypto.randomUUID(), balance: 0, currency: currency}]);
         } catch (exception) {
-            if (exception instanceof ApiError) setError(exception.message);
-            else setError("Can not connect to the server!");
+            setError(getErrorMessage(exception))
         } finally {
             setCreating(false);
         }
@@ -93,10 +87,7 @@ export default function Accounts() {
                 {accounts.map((a) => (
                     <li key={a.id}>
                         Konto #{a.id}:{" "}
-                        {new Intl.NumberFormat("pl-PL", {
-                            style: "currency",
-                            currency: a.currency,
-                        }).format(a.balance)}
+                        {formatMoney(a.balance, a.currency)}
                     </li>
                 ))}
             </ul>

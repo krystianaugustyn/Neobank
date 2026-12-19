@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {ApiError, apiFetch} from '../api/clients';
+import {ApiError, apiFetch, getErrorMessage} from '../api/clients';
 import {useAuth} from "../auth/AuthContex.tsx";
 import {useNavigate} from "react-router-dom";
 
@@ -23,9 +23,8 @@ export default function Login() {
             login(data.token)
             navigate('/accounts')
 
-        } catch (e) {
-            if (e instanceof ApiError) setError(e.message);
-            else setError("Nie udało się połączyć z serwerem");
+        } catch (exception) {
+            setError(getErrorMessage(exception))
         }
     }
 
