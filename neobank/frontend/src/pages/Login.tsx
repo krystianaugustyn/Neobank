@@ -15,12 +15,12 @@ export default function Login() {
     async function handleLogin() {
         setError("");
         try {
-            const data = await apiFetch<{ accessToken: string }>("/api/auth/login", {
+            const data = await apiFetch<{ token: string }>("/api/auth/login", {
                 method: "POST",
                 body: JSON.stringify({ email, password }),
             });
 
-            login(data.accessToken)
+            login(data.token)
             navigate('/accounts')
 
         } catch (e) {
