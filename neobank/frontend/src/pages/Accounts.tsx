@@ -2,7 +2,7 @@ import {useEffect, useState} from "react";
 import {ApiError, apiFetch} from "../api/clients.ts";
 
 type Account = {
-    id: number,
+    id: string,
     balance: number,
     currency: string
 }
