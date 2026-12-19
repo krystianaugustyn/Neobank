@@ -1,5 +1,5 @@
 import {Link, useNavigate} from "react-router-dom";
-import {useAuth} from "../auth/AuthContex.tsx";
+import {useAuth} from "../auth/AuthContext.tsx";
 
 export default function Navbar() {
 

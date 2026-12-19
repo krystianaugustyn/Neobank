@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {apiFetch, getErrorMessage} from "../api/clients";
-import { useAuth } from "../auth/AuthContex";
+import { useAuth } from "../auth/AuthContext.tsx";
 import type { NotificationItem, Page } from "../types.ts"
 import {formatDate} from "../utils/format.ts";
 

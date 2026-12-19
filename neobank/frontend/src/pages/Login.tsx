@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {apiFetch, getErrorMessage} from '../api/clients';
-import {useAuth} from "../auth/AuthContex.tsx";
+import {useAuth} from "../auth/AuthContext.tsx";
 import {useNavigate} from "react-router-dom";
 
 export default function Login() {

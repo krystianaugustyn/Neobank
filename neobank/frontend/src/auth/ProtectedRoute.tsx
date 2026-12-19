@@ -1,4 +1,4 @@
-import {useAuth} from "./AuthContex.tsx";
+import {useAuth} from "./AuthContext.tsx";
 import { Navigate, Outlet } from 'react-router-dom'
 
 export default function ProtectedRoute() {
