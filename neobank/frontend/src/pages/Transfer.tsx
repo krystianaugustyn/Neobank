@@ -1,37 +1,22 @@
-import {type FormEvent, useEffect, useRef, useState} from "react";
+import {type FormEvent, useRef, useState} from "react";
 import {ApiError, apiFetch, getErrorMessage} from "../api/clients.ts";
 import type { Account } from "../types.ts"
+import {useFetch} from "../hook/useFetch.ts";
 
 export default function Transfer() {
 
-    const [accounts, setAccounts] = useState<Account[]>([]);
-    const [fromAccountId, setFromAccountId] = useState("");
+    const { data, error: loadError } = useFetch<Account[]>("/api/accounts");
+    const accounts = data ?? [];
+
+    const [selectedFrom, setSelectedFrom] = useState("");
+    const fromAccountId = selectedFrom || accounts[0]?.id || "";
+
     const [toAccountId, setToAccountId] = useState("");
     const [amount, setAmount] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState("");
     const idempotencyKey = useRef(crypto.randomUUID());
-
-    useEffect(() => {
-
-        async function load() {
-
-            try {
-                const data = await apiFetch<Account[]>("/api/accounts", {
-                    method: "GET"
-                });
-
-                setAccounts(data);
-                if (data.length > 0) setFromAccountId(data[0].id);
-            } catch(exception) {
-                setError(getErrorMessage(exception))
-            }
-        }
-
-        load()
-
-    }, []);
 
     async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -71,6 +56,7 @@ export default function Transfer() {
             idempotencyKey.current = crypto.randomUUID();
         } catch (exception) {
             if (exception instanceof ApiError) {
+                idempotencyKey.current = crypto.randomUUID();
                 if (exception.status === 404) setError("Account not found");
                 else if (exception.status === 429) setError("Too many attempts, try again later");
                 else setError(exception.message);
@@ -88,7 +74,7 @@ export default function Transfer() {
 
             <label htmlFor="from">From Account: </label>
             <select id="from" value={fromAccountId}
-                   onChange={event => {setFromAccountId(event.target.value)}}>
+                   onChange={event => {setSelectedFrom(event.target.value)}}>
                 {accounts.map((a) => (
                     <option key={a.id} value={a.id}>
                         {a.id.slice(0, 8)}… ({a.balance} {a.currency})
@@ -104,7 +90,7 @@ export default function Transfer() {
             <input type="number" id="amount" value={amount} step={"0.01"}
                    onChange={event => {setAmount(event.target.value)}}/>
 
-            {error && <p>{error}</p>}
+            {(error || loadError) && <p>{error || loadError}</p>}
             {success && <p>{success}</p>}
 
             <button type={"submit"} disabled={loading}>

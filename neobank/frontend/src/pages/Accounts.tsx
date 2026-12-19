@@ -1,42 +1,19 @@
-import {type FormEvent, useEffect, useState} from "react";
-import {ApiError, apiFetch, getErrorMessage} from "../api/clients.ts";
+import {type FormEvent, useState} from "react";
+import {apiFetch, getErrorMessage} from "../api/clients.ts";
 import type { Account } from "../types.ts"
 import {formatMoney} from "../utils/format.ts";
+import {useFetch} from "../hook/useFetch.ts";
 
 const CURRENCIES = ["PLN", "USD", "EUR"];
 
 export default function Accounts() {
 
-    const [accounts, setAccounts] = useState<Account[]>([]);
-    const [loading, setLoading] = useState<boolean>(true);
-    const [error, setError] = useState<string>("");
+    const { data, setData, loading, error } = useFetch<Account[]>("/api/accounts");
+    const accounts = data ?? [];
 
     const [currency, setCurrency] = useState(CURRENCIES[0]);
     const [createError, setCreateError] = useState("");
     const [creating, setCreating] = useState(false);
-
-    useEffect(() => {
-
-        async function load() {
-            setError("");
-
-            try {
-                const data = await apiFetch<Account[]>("/api/accounts", {
-                    method: "GET"
-                })
-
-                setAccounts(data);
-
-            } catch (exception) {
-                setError(getErrorMessage(exception))
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        load();
-
-    }, []);
 
     async function handleCreate(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -44,22 +21,18 @@ export default function Accounts() {
         setCreating(true);
 
         try {
-            await apiFetch("/api/accounts", {
+            const created = await apiFetch<Account>("/api/accounts", {
                 method: "POST",
                 body: JSON.stringify({ currency })
             })
 
-            setAccounts((prev) => [...prev, {id: crypto.randomUUID(), balance: 0, currency: currency}]);
+            setData((prev) => [...(prev ?? []), created]);
         } catch (exception) {
-            setError(getErrorMessage(exception))
+            setCreateError(getErrorMessage(exception))
         } finally {
             setCreating(false);
         }
     }
-
-    if (loading) return <p>Loading...</p>;
-    if (error) return <p>{error}</p>;
-    if (accounts.length === 0) return <p>You do not have any accounts.</p>;
 
     return (
         <div>

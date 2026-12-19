@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {ApiError, apiFetch, getErrorMessage} from '../api/clients';
+import {apiFetch, getErrorMessage} from '../api/clients';
 import {useAuth} from "../auth/AuthContex.tsx";
 import {useNavigate} from "react-router-dom";
 

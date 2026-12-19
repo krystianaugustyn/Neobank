@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import {ApiError, apiFetch, getErrorMessage} from "../api/clients";
+import {apiFetch, getErrorMessage} from "../api/clients";
 import { useAuth } from "../auth/AuthContex";
 import type { NotificationItem, Page } from "../types.ts"
+import {formatDate} from "../utils/format.ts";
 
 export default function Notifications() {
+
     const [notifications, setNotifications] = useState<NotificationItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -81,7 +83,7 @@ export default function Notifications() {
                     {notifications.map((n) => (
                         <li key={n.id}>
                             [{n.type}] {n.message} –{" "}
-                            {new Date(n.createdAt).toLocaleString("pl-PL")}
+                            {formatDate(n.createdAt)}
                             {!n.read && (
                                 <button onClick={() => markAsRead(n.id)}>
                                     Mark as read

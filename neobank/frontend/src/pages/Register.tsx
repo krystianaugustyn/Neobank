@@ -1,6 +1,6 @@
 import { useState} from "react";
 import type { FormEvent } from "react";
-import {ApiError, apiFetch, getErrorMessage} from "../api/clients.ts";
+import {apiFetch, getErrorMessage} from "../api/clients.ts";
 import { useNavigate, Link } from "react-router-dom";
 
 export default function Register() {

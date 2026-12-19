@@ -1,37 +1,17 @@
-import {useEffect, useState} from "react";
-import {ApiError, apiFetch, getErrorMessage} from "../api/clients.ts";
+import {useState} from "react";
 import type { TransferItem, Page } from "../types.ts"
-import {formatMoney} from "../utils/format.ts";
+import {formatDate, formatMoney} from "../utils/format.ts";
+import {useFetch} from "../hook/useFetch.ts";
 
 export default function History() {
 
-    const [items, setItems] = useState<TransferItem[]>([]);
-    const [error, setError] = useState("");
-    const [loading, setLoading] = useState(true);
-    const [totalPages, setTotalPages] = useState(0);
     const [page, setPage] = useState(0);
+    const { data, loading, error } = useFetch<Page<TransferItem>>(
+        `/api/transfers?page=${page}&size=10`
+    );
 
-    useEffect(() => {
-
-        async function load() {
-            setError("");
-            setLoading(true);
-
-            try {
-                const data = await apiFetch<Page<TransferItem>>(`/api/transfers?page=${page}&size=10`);
-                setItems(data.items ?? []);
-                setTotalPages(Math.ceil(data.totalElements / data.size))
-            } catch (exception) {
-                setError(getErrorMessage(exception))
-            } finally {
-                setLoading(false);
-            }
-
-        }
-
-        load();
-
-    }, [page]);
+    const items = data?.items ?? [];
+    const totalPages = data ? Math.ceil(data.totalElements / data.size) : 0;
 
     if (error) return <p>{error}</p>
 
@@ -56,7 +36,7 @@ export default function History() {
                     <tbody>
                     {items.map((item) => (
                         <tr key={item.id}>
-                            <td>{new Date(item.createdAt).toLocaleString("pl-PL")}</td>
+                            <td>{formatDate(item.createdAt)}</td>
                             <td>{item.direction}</td>
                             <td>{item.fromAccountId.slice(0, 8)}…</td>
                             <td>{item.toAccountId.slice(0, 8)}…</td>

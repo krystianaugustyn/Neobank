@@ -1,42 +1,26 @@
-import {type FormEvent, useEffect, useRef, useState} from "react";
+import {type FormEvent, useRef, useState} from "react";
 import {ApiError, apiFetch, getErrorMessage} from "../api/clients.ts";
 import type { Account, ExchangeResponse } from "../types.ts"
+import {useFetch} from "../hook/useFetch.ts";
 
 export default function Exchange() {
 
-    const [accounts, setAccounts] = useState<Account[]>([])
+    const { data, loading: loadingAccounts, error: loadError } =
+        useFetch<Account[]>("/api/accounts");
+    const accounts = data ?? [];
+
     const [error, setError] = useState("");
-    const [loadingAccounts, setLoadingAccounts] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [success, setSuccess] = useState("");
 
-    const [fromAccountId, setFromAccountId] = useState("");
-    const [toAccountId, setToAccountId] = useState("");
+    const [selectedFrom, setSelectedFrom] = useState("");
+    const [selectedTo, setSelectedTo] = useState("");
+
+    const fromAccountId = selectedFrom || accounts[0]?.id || "";
+    const toAccountId = selectedTo || accounts[1]?.id || "";
+
     const [amount, setAmount] = useState("");
     const idempotencyKey = useRef(crypto.randomUUID());
-
-    useEffect(() => {
-        async function load() {
-
-            try {
-                const data = await apiFetch<Account[]>("/api/accounts", {
-                    method: "GET"
-                });
-
-                setAccounts(data);
-                if (data.length > 0) setFromAccountId(data[0].id);
-                if (data.length > 1) setToAccountId(data[1].id);
-
-            } catch (exception) {
-                setError(getErrorMessage(exception))
-            } finally {
-                setLoadingAccounts(false);
-            }
-        }
-
-        load();
-
-    }, [])
 
     async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -85,6 +69,7 @@ export default function Exchange() {
             idempotencyKey.current = crypto.randomUUID();
         } catch (exception) {
             if (exception instanceof ApiError) {
+                idempotencyKey.current = crypto.randomUUID();
                 if (exception.status === 404) setError("Account not found");
                 else if (exception.status === 429) setError("Too many attempts, try again later");
                 else setError(exception.message);
@@ -104,7 +89,7 @@ export default function Exchange() {
 
             <label htmlFor="from">From Account: </label>
             <select id="from" value={fromAccountId}
-                    onChange={event => {setFromAccountId(event.target.value)}}>
+                    onChange={event => {setSelectedFrom(event.target.value)}}>
                 {accounts.map((a) => (
                     <option key={a.id} value={a.id}>
                         {a.id.slice(0, 8)}… ({a.balance} {a.currency})
@@ -114,7 +99,7 @@ export default function Exchange() {
 
             <label htmlFor="to">To Account: </label>
             <select id="to" value={toAccountId}
-                    onChange={event => {setToAccountId(event.target.value)}}>
+                    onChange={event => {setSelectedTo(event.target.value)}}>
                 {accounts.map((a) => (
                     <option key={a.id} value={a.id}>
                         {a.id.slice(0, 8)}… ({a.balance} {a.currency})
@@ -126,7 +111,7 @@ export default function Exchange() {
             <input type="number" id="amount" value={amount} step={"0.01"}
                    onChange={event => {setAmount(event.target.value)}}/>
 
-            {error && <p>{error}</p>}
+            {(error || loadError) && <p>{error || loadError}</p>}
             {success && <p>{success}</p>}
 
             <button type={"submit"} disabled={submitting}>
